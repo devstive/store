@@ -10,11 +10,9 @@ import type { ReactNode, FormEvent } from "react";
 
 import {
   Bell,
-  ChartNoAxesCombined,
   ChevronDown,
   Eye,
   EyeOff,
-  FilePenLine,
   LayoutDashboard,
   LogOut,
   Moon,
@@ -23,13 +21,10 @@ import {
   Plus,
   RefreshCcw,
   Search,
-  Settings,
   Shapes,
   ShieldCheck,
   ShoppingCart,
-  Star,
   Sun,
-  TicketPercent,
   Users,
   Warehouse,
   X,
@@ -37,8 +32,12 @@ import {
   LockKeyhole,
   Mail,
   Save,
-  CheckCircle2,
   AlertCircle,
+  TicketPercent,
+  ChartNoAxesCombined,
+  Star,
+  Store,
+  Settings,
 } from "lucide-react";
 
 import {
@@ -52,7 +51,7 @@ import { baseApi } from "../../services/api/baseApi";
 import { useGetAdminProfileQuery } from "../../services/api/adminApi";
 
 // --------------------------------------------------
-// ADMIN NAVIGATION
+// TYPES
 // --------------------------------------------------
 
 interface AdminNavItemProps {
@@ -60,6 +59,10 @@ interface AdminNavItemProps {
   icon: ReactNode;
   children: ReactNode;
 }
+
+// --------------------------------------------------
+// ADMIN PAGES - SEARCH
+// --------------------------------------------------
 
 const adminPages = [
   { name: "Dashboard", path: "/admin/dashboard" },
@@ -70,7 +73,15 @@ const adminPages = [
   { name: "Customers", path: "/admin/customers" },
   { name: "Returns & Refunds", path: "/admin/returns" },
   { name: "Store Content", path: "/admin/store-content" },
+  { name: "Discounts & Coupons", path: "/admin/coupons" },
+  { name: "Analytics", path: "/admin/analytics" },
+  { name: "Reviews & Ratings", path: "/admin/reviews" },
+  { name: "Settings", path: "/admin/settings" },
 ];
+
+// --------------------------------------------------
+// ADMIN NAVIGATION
+// --------------------------------------------------
 
 const adminNavigation = [
   {
@@ -123,17 +134,43 @@ const adminNavigation = [
       },
     ],
   },
+];
+
+// --------------------------------------------------
+// ADMIN DROPDOWN LINKS
+// --------------------------------------------------
+
+const adminDropdownLinks = [
   {
-    title: "Store Management",
-    items: [
-      {
-        name: "Store Content",
-        path: "/admin/store-content",
-        icon: FilePenLine,
-      },
-    ],
+    name: "Store Content",
+    path: "/admin/store-content",
+    icon: Store,
+  },
+  {
+    name: "Discounts & Coupons",
+    path: "/admin/coupons",
+    icon: TicketPercent,
+  },
+  {
+    name: "Analytics",
+    path: "/admin/analytics",
+    icon: ChartNoAxesCombined,
+  },
+  {
+    name: "Reviews & Ratings",
+    path: "/admin/reviews",
+    icon: Star,
+  },
+  {
+    name: "Settings",
+    path: "/admin/settings",
+    icon: Settings,
   },
 ];
+
+// --------------------------------------------------
+// MOBILE MORE LINKS
+// --------------------------------------------------
 
 const mobileMoreLinks = [
   {
@@ -156,12 +193,11 @@ const mobileMoreLinks = [
     path: "/admin/returns",
     icon: RefreshCcw,
   },
-  {
-    name: "Store Content",
-    path: "/admin/store-content",
-    icon: FilePenLine,
-  },
 ];
+
+// --------------------------------------------------
+// PAGE TITLES
+// --------------------------------------------------
 
 const pageTitles: Record<string, string> = {
   "/admin/dashboard": "Dashboard",
@@ -172,6 +208,10 @@ const pageTitles: Record<string, string> = {
   "/admin/customers": "Customers",
   "/admin/returns": "Returns & Refunds",
   "/admin/store-content": "Store Content",
+  "/admin/coupons": "Discounts & Coupons",
+  "/admin/analytics": "Analytics",
+  "/admin/reviews": "Reviews & Ratings",
+  "/admin/settings": "Settings",
 };
 
 // --------------------------------------------------
@@ -186,6 +226,7 @@ function AdminNavItem({
   return (
     <NavLink
       to={to}
+      end
       className={({ isActive }) =>
         `group flex items-center gap-3 rounded-xl px-4 py-3.5 transition-all ${
           isActive
@@ -242,9 +283,7 @@ function AdminLayout() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  const user = useAppSelector(
-    (state) => state.auth.user
-  );
+  const user = useAppSelector((state) => state.auth.user);
 
   // Notifications
   const {
@@ -255,13 +294,10 @@ function AdminLayout() {
     skip: !user?.id,
   });
 
-  const [updateNotification] =
-    useUpdateNotificationMutation();
+  const [updateNotification] = useUpdateNotificationMutation();
 
   const notifications = (notificationsResponse?.data ?? [])
-    .filter(
-      (notification) => notification.userId === user?.id
-    )
+    .filter((notification) => notification.userId === user?.id)
     .sort(
       (a, b) =>
         new Date(b.createdAt).getTime() -
@@ -273,18 +309,19 @@ function AdminLayout() {
   ).length;
 
   // Admin Profile
-  const { data: profileResponse } =
-    useGetAdminProfileQuery(user?.id ?? 0, {
+  const { data: profileResponse } = useGetAdminProfileQuery(
+    user?.id ?? 0,
+    {
       skip: !user?.id,
-    });
+    }
+  );
 
   const profile = profileResponse?.data ?? user;
 
   const displayName = profile?.fullName || "Administrator";
 
   const displayRole = profile?.role
-    ? profile.role.charAt(0).toUpperCase() +
-      profile.role.slice(1)
+    ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
     : "Super Admin";
 
   const avatarLetter = displayName.charAt(0).toUpperCase();
@@ -295,34 +332,26 @@ function AdminLayout() {
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profileModalOpen, setProfileModalOpen] =
-    useState(false);
-
-  const [notificationsOpen, setNotificationsOpen] =
-    useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const [isDark, setIsDark] = useState(
     () => localStorage.getItem("kiszara-theme") === "dark"
   );
 
   // Profile form states
-  const [fullName, setFullName] = useState(
-    profile?.fullName ?? ""
-  );
-
+  const [fullName, setFullName] = useState(profile?.fullName ?? "");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const [showNewPassword, setShowNewPassword] =
-    useState(false);
-
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [profileMessage, setProfileMessage] = useState("");
 
-  const [profileMessageType, setProfileMessageType] =
-    useState<"success" | "error">("error");
+  const [profileMessageType, setProfileMessageType] = useState<
+    "success" | "error"
+  >("error");
 
   // Current page
   const currentPage =
@@ -350,13 +379,11 @@ function AdminLayout() {
 
   // Theme
   useEffect(() => {
-    localStorage.setItem(
-      "kiszara-theme",
-      isDark ? "dark" : "light"
-    );
+    localStorage.setItem("kiszara-theme", isDark ? "dark" : "light");
 
-    document.documentElement.style.colorScheme =
-      isDark ? "dark" : "light";
+    document.documentElement.style.colorScheme = isDark
+      ? "dark"
+      : "light";
   }, [isDark]);
 
   // Update profile form when profile loads
@@ -388,10 +415,7 @@ function AdminLayout() {
     window.addEventListener("keydown", handleEscape);
 
     return () =>
-      window.removeEventListener(
-        "keydown",
-        handleEscape
-      );
+      window.removeEventListener("keydown", handleEscape);
   }, []);
 
   // Logout
@@ -407,9 +431,7 @@ function AdminLayout() {
   }
 
   // Profile form
-  function handleProfileSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  function handleProfileSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     setProfileMessage("");
@@ -438,13 +460,10 @@ function AdminLayout() {
 
     if (newPassword !== confirmPassword) {
       setProfileMessageType("error");
-      setProfileMessage(
-        "Passwords do not match."
-      );
+      setProfileMessage("Passwords do not match.");
       return;
     }
 
-    // Password/profile update API is not yet connected.
     setProfileMessageType("error");
     setProfileMessage(
       "Profile update API is not connected yet. No changes were saved."
@@ -469,13 +488,9 @@ function AdminLayout() {
           : "bg-[#F7F6F4] text-[#202020]"
       }`}
     >
-      {/* =========================================
-          HEADER / NAVBAR
-      ========================================= */}
-
+      {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-[#E8E3DE] bg-[#FAF8F5]/95 backdrop-blur-xl dark:border-[#383838] dark:bg-[#202020]/95">
         <div className="flex h-[76px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-
           {/* BRAND */}
           <Link
             to="/admin/dashboard"
@@ -483,10 +498,7 @@ function AdminLayout() {
             aria-label="KISZARA admin dashboard"
           >
             <div className="flex size-10 items-center justify-center rounded-xl bg-[#202020] text-white">
-              <ShieldCheck
-                size={21}
-                strokeWidth={1.7}
-              />
+              <ShieldCheck size={21} strokeWidth={1.7} />
             </div>
 
             <div>
@@ -500,7 +512,7 @@ function AdminLayout() {
             </div>
           </Link>
 
-          {/* WELCOME MESSAGE - LEFT ALIGNED */}
+          {/* WELCOME MESSAGE */}
           <div className="hidden min-w-0 flex-1 pl-6 sm:block lg:pl-10">
             <p className="text-[11px] font-medium text-[#85838A] dark:text-[#A3A3A3]">
               WELCOME TO KISZARA ADMIN
@@ -513,7 +525,6 @@ function AdminLayout() {
 
           {/* HEADER ACTIONS */}
           <div className="flex items-center gap-2 sm:gap-3">
-
             {/* SEARCH */}
             <div className="relative">
               <button
@@ -532,7 +543,6 @@ function AdminLayout() {
 
               {searchOpen && (
                 <div className="absolute right-0 top-12 z-[60] w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
-
                   <label
                     htmlFor="admin-page-search"
                     className="mb-2 block text-xs font-semibold text-[#6F6B70] dark:text-[#B5B5B5]"
@@ -549,11 +559,10 @@ function AdminLayout() {
                       setSearchQuery(event.target.value)
                     }
                     placeholder="Search pages..."
-                    className="w-full rounded-xl border border-[#E8E3DE] bg-white px-3 py-2.5 text-sm text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#444444] dark:bg-[#333333] dark:text-white dark:placeholder:text-[#999999]"
+                    className="w-full rounded-xl border border-[#E8E3DE] bg-white px-3 py-2.5 text-sm text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#444444] dark:bg-[#333333] dark:text-white"
                   />
 
                   <div className="mt-3 flex max-h-64 flex-col gap-1 overflow-y-auto">
-
                     {filteredPages.length ? (
                       filteredPages.map((page) => (
                         <Link
@@ -573,7 +582,6 @@ function AdminLayout() {
                         No pages found.
                       </p>
                     )}
-
                   </div>
                 </div>
               )}
@@ -583,34 +591,23 @@ function AdminLayout() {
             <button
               type="button"
               aria-label={
-                isDark
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                isDark ? "Switch to light mode" : "Switch to dark mode"
               }
               aria-pressed={isDark}
-              onClick={() =>
-                setIsDark((previous) => !previous)
-              }
+              onClick={() => setIsDark((previous) => !previous)}
               className="flex size-10 items-center justify-center rounded-xl border border-[#E8E3DE] bg-white text-[#85838A] transition-all hover:border-[#A66D70] hover:text-[#A66D70] dark:border-[#404040] dark:bg-[#262626] dark:text-white"
             >
-              {isDark ? (
-                <Sun size={18} />
-              ) : (
-                <Moon size={18} />
-              )}
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
 
             {/* NOTIFICATIONS */}
             <div className="relative">
-
               <button
                 type="button"
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
                 onClick={() => {
-                  setNotificationsOpen(
-                    (open) => !open
-                  );
+                  setNotificationsOpen((open) => !open);
                   setSearchOpen(false);
                   setProfileOpen(false);
                 }}
@@ -620,16 +617,13 @@ function AdminLayout() {
 
                 {unreadCount > 0 && (
                   <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-[#A66D70] text-[10px] font-bold text-white">
-                    {unreadCount > 9
-                      ? "9+"
-                      : unreadCount}
+                    {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </button>
 
               {notificationsOpen && (
                 <div className="absolute right-0 top-12 z-[60] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
-
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-semibold">
                       Notifications
@@ -656,7 +650,6 @@ function AdminLayout() {
                     </p>
                   ) : (
                     <div className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-
                       {notifications.map((notification) => (
                         <button
                           key={notification.id}
@@ -695,7 +688,6 @@ function AdminLayout() {
                           </p>
                         </button>
                       ))}
-
                     </div>
                   )}
                 </div>
@@ -706,7 +698,6 @@ function AdminLayout() {
 
             {/* ADMIN PROFILE DROPDOWN */}
             <div className="relative">
-
               <button
                 type="button"
                 aria-label="Admin profile menu"
@@ -741,20 +732,18 @@ function AdminLayout() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-12 z-[60] w-56 rounded-2xl border border-[#E8E3DE] bg-white p-2 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
-
+                <div className="absolute right-0 top-12 z-[60] max-h-[75dvh] w-64 overflow-y-auto rounded-2xl border border-[#E8E3DE] bg-white p-2 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
                   <div className="border-b border-[#EEE9E5] px-3 py-2 dark:border-[#404040]">
-
                     <p className="truncate text-sm font-semibold">
                       {displayName}
                     </p>
 
                     <p className="truncate text-xs text-[#85838A] dark:text-[#A3A3A3]">
-                      {profile?.email ||
-                        "Signed-in administrator"}
+                      {profile?.email || "Signed-in administrator"}
                     </p>
                   </div>
 
+                  {/* ADMIN PROFILE */}
                   <button
                     type="button"
                     onClick={openProfile}
@@ -764,6 +753,38 @@ function AdminLayout() {
                     Admin Profile
                   </button>
 
+                  {/* ADMIN MANAGEMENT LINKS */}
+                  <div className="my-2 border-t border-[#EEE9E5] dark:border-[#404040]" />
+
+                  <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#A3A3A3]">
+                    Store Management
+                  </p>
+
+                  {adminDropdownLinks.map((item) => {
+                    const Icon = item.icon;
+
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        end
+                        className={({ isActive }) =>
+                          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                            isActive
+                              ? "bg-[#F0EAE7] font-semibold text-[#A66D70] dark:bg-[#333333] dark:text-[#D99A9D]"
+                              : "text-[#6F6B70] hover:bg-[#F0EAE7] hover:text-[#A66D70] dark:text-[#B5B5B5] dark:hover:bg-[#333333]"
+                          }`
+                        }
+                      >
+                        <Icon size={16} />
+                        {item.name}
+                      </NavLink>
+                    );
+                  })}
+
+                  <div className="my-2 border-t border-[#EEE9E5] dark:border-[#404040]" />
+
+                  {/* LOGOUT */}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -772,7 +793,6 @@ function AdminLayout() {
                     <LogOut size={16} />
                     Logout
                   </button>
-
                 </div>
               )}
             </div>
@@ -791,34 +811,22 @@ function AdminLayout() {
         </div>
       </header>
 
-      {/* =========================================
-          SIDEBAR + PAGE CONTENT
-      ========================================= */}
-
+      {/* SIDEBAR + PAGE CONTENT */}
       <div className="flex min-h-[calc(100dvh-76px)]">
-
         {/* SIDEBAR */}
         <aside className="sticky top-[76px] hidden h-[calc(100dvh-76px)] w-[255px] shrink-0 flex-col overflow-hidden border-r border-[#E8E3DE] bg-[#FAF8F5] dark:border-[#383838] dark:bg-[#202020] md:flex">
-
           <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-8">
-
             <nav
               aria-label="Admin navigation"
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
             >
-
               {adminNavigation.map((section) => (
-                <div
-                  key={section.title}
-                  className="mb-6"
-                >
-
+                <div key={section.title} className="mb-6">
                   <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#A6A1A0] dark:text-[#858585]">
                     {section.title}
                   </p>
 
                   <div className="flex flex-col gap-1.5">
-
                     {section.items.map((item) => {
                       const Icon = item.icon;
 
@@ -826,43 +834,30 @@ function AdminLayout() {
                         <AdminNavItem
                           key={item.path}
                           to={item.path}
-                          icon={
-                            <Icon
-                              size={19}
-                              strokeWidth={1.8}
-                            />
-                          }
+                          icon={<Icon size={19} strokeWidth={1.8} />}
                         >
                           {item.name}
                         </AdminNavItem>
                       );
                     })}
-
                   </div>
                 </div>
               ))}
-
             </nav>
           </div>
         </aside>
 
         {/* MAIN CONTENT */}
         <main className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-6 sm:py-8 md:px-7 md:pb-8 lg:px-9 lg:py-9 xl:px-10">
-
           <div className="mb-6 lg:hidden">
-            <h2 className="text-lg font-semibold">
-              {currentPage}
-            </h2>
+            <h2 className="text-lg font-semibold">{currentPage}</h2>
           </div>
 
           <Outlet />
         </main>
       </div>
 
-      {/* =========================================
-          ADMIN PROFILE MODAL
-      ========================================= */}
-
+      {/* ADMIN PROFILE MODAL */}
       {profileModalOpen && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm"
@@ -873,20 +868,15 @@ function AdminLayout() {
           }}
         >
           <div className="my-auto w-full max-w-lg overflow-hidden rounded-3xl border border-[#E8E3DE] bg-white shadow-2xl dark:border-[#383838] dark:bg-[#202020]">
-
             {/* MODAL HEADER */}
             <div className="flex items-center justify-between border-b border-[#EEE9E5] px-6 py-5 dark:border-[#383838]">
-
               <div className="flex items-center gap-3">
                 <div className="flex size-11 items-center justify-center rounded-xl bg-[#F7EEEE] text-[#A66D70] dark:bg-[#3B3032]">
                   <UserRound size={21} />
                 </div>
 
                 <div>
-                  <h2 className="text-base font-bold">
-                    Admin Profile
-                  </h2>
-
+                  <h2 className="text-base font-bold">Admin Profile</h2>
                   <p className="mt-0.5 text-xs text-[#85838A] dark:text-[#A3A3A3]">
                     Manage your account information
                   </p>
@@ -896,9 +886,7 @@ function AdminLayout() {
               <button
                 type="button"
                 aria-label="Close profile"
-                onClick={() =>
-                  setProfileModalOpen(false)
-                }
+                onClick={() => setProfileModalOpen(false)}
                 className="rounded-xl p-2 text-[#85838A] transition-colors hover:bg-[#F0EAE7] hover:text-[#A66D70] dark:hover:bg-[#333333]"
               >
                 <X size={19} />
@@ -906,22 +894,15 @@ function AdminLayout() {
             </div>
 
             {/* PROFILE FORM */}
-            <form
-              onSubmit={handleProfileSubmit}
-              className="space-y-5 p-6"
-            >
-
+            <form onSubmit={handleProfileSubmit} className="space-y-5 p-6">
               {/* PROFILE AVATAR */}
               <div className="flex items-center gap-4">
-
                 <div className="flex size-16 items-center justify-center rounded-2xl bg-[#A66D70] text-2xl font-bold text-white">
                   {avatarLetter}
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-semibold">
-                    {displayName}
-                  </h3>
+                  <h3 className="text-sm font-semibold">{displayName}</h3>
 
                   <p className="mt-1 text-xs text-[#85838A] dark:text-[#A3A3A3]">
                     {displayRole}
@@ -953,9 +934,7 @@ function AdminLayout() {
                     id="admin-full-name"
                     type="text"
                     value={fullName}
-                    onChange={(event) =>
-                      setFullName(event.target.value)
-                    }
+                    onChange={(event) => setFullName(event.target.value)}
                     placeholder="Enter your full name"
                     className="w-full rounded-xl border border-[#E8E3DE] bg-[#FAF8F5] py-3 pl-10 pr-4 text-sm outline-none transition-colors focus:border-[#A66D70] dark:border-[#404040] dark:bg-[#292929] dark:text-white"
                   />
@@ -991,18 +970,11 @@ function AdminLayout() {
                 </p>
               </div>
 
-              {/* PASSWORD DIVIDER */}
+              {/* CHANGE PASSWORD */}
               <div className="border-t border-[#EEE9E5] pt-4 dark:border-[#383838]">
-
                 <div className="mb-4 flex items-center gap-2">
-                  <LockKeyhole
-                    size={17}
-                    className="text-[#A66D70]"
-                  />
-
-                  <h3 className="text-sm font-semibold">
-                    Change Password
-                  </h3>
+                  <LockKeyhole size={17} className="text-[#A66D70]" />
+                  <h3 className="text-sm font-semibold">Change Password</h3>
                 </div>
 
                 {/* NEW PASSWORD */}
@@ -1022,11 +994,7 @@ function AdminLayout() {
 
                     <input
                       id="admin-new-password"
-                      type={
-                        showNewPassword
-                          ? "text"
-                          : "password"
-                      }
+                      type={showNewPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(event) =>
                         setNewPassword(event.target.value)
@@ -1044,9 +1012,7 @@ function AdminLayout() {
                           : "Show new password"
                       }
                       onClick={() =>
-                        setShowNewPassword(
-                          (previous) => !previous
-                        )
+                        setShowNewPassword((previous) => !previous)
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[#85838A] hover:text-[#A66D70]"
                     >
@@ -1076,16 +1042,10 @@ function AdminLayout() {
 
                     <input
                       id="admin-confirm-password"
-                      type={
-                        showConfirmPassword
-                          ? "text"
-                          : "password"
-                      }
+                      type={showConfirmPassword ? "text" : "password"}
                       value={confirmPassword}
                       onChange={(event) =>
-                        setConfirmPassword(
-                          event.target.value
-                        )
+                        setConfirmPassword(event.target.value)
                       }
                       placeholder="Confirm new password"
                       autoComplete="new-password"
@@ -1100,9 +1060,7 @@ function AdminLayout() {
                           : "Show confirm password"
                       }
                       onClick={() =>
-                        setShowConfirmPassword(
-                          (previous) => !previous
-                        )
+                        setShowConfirmPassword((previous) => !previous)
                       }
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[#85838A] hover:text-[#A66D70]"
                     >
@@ -1129,23 +1087,16 @@ function AdminLayout() {
                       : "bg-[#FBF0F0] text-[#A66D70]"
                   }`}
                 >
-                  <AlertCircle
-                    size={16}
-                    className="shrink-0"
-                  />
-
+                  <AlertCircle size={16} className="shrink-0" />
                   <p>{profileMessage}</p>
                 </div>
               )}
 
               {/* ACTIONS */}
               <div className="flex gap-3 pt-2">
-
                 <button
                   type="button"
-                  onClick={() =>
-                    setProfileModalOpen(false)
-                  }
+                  onClick={() => setProfileModalOpen(false)}
                   className="flex-1 rounded-xl border border-[#E8E3DE] px-4 py-3 text-sm font-semibold text-[#6F6B70] transition-colors hover:bg-[#F0EAE7] dark:border-[#404040] dark:text-[#B5B5B5] dark:hover:bg-[#333333]"
                 >
                   Cancel
@@ -1158,24 +1109,17 @@ function AdminLayout() {
                   <Save size={16} />
                   Save Changes
                 </button>
-
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {/* =========================================
-          MOBILE MORE MENU
-      ========================================= */}
-
+      {/* MOBILE MORE MENU */}
       {moreOpen && (
         <div className="fixed bottom-[76px] left-3 right-3 z-[60] max-h-[75dvh] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E3DE] bg-[#FAF8F5] p-4 shadow-2xl dark:border-[#383838] dark:bg-[#202020]">
-
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">
-              Admin Menu
-            </h3>
+            <h3 className="text-sm font-semibold">Admin Menu</h3>
 
             <button
               type="button"
@@ -1188,7 +1132,6 @@ function AdminLayout() {
           </div>
 
           <div className="grid grid-cols-3 gap-3">
-
             {mobileMoreLinks.map((item) => {
               const Icon = item.icon;
 
@@ -1205,18 +1148,13 @@ function AdminLayout() {
                     }`
                   }
                 >
-                  <Icon
-                    size={21}
-                    strokeWidth={1.8}
-                  />
-
+                  <Icon size={21} strokeWidth={1.8} />
                   <span className="text-[10px] font-medium">
                     {item.name}
                   </span>
                 </NavLink>
               );
             })}
-
           </div>
 
           <button
@@ -1239,19 +1177,14 @@ function AdminLayout() {
             <LogOut size={17} />
             Logout
           </button>
-
         </div>
       )}
 
-      {/* =========================================
-          MOBILE BOTTOM NAVIGATION
-      ========================================= */}
-
+      {/* MOBILE BOTTOM NAVIGATION */}
       <nav
         aria-label="Mobile admin navigation"
         className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-around border-t border-[#E8E3DE] bg-[#FAF8F5]/95 px-1 py-2 backdrop-blur-xl dark:border-[#383838] dark:bg-[#202020]/95 md:hidden"
       >
-
         <MobileNavItem
           to="/admin/dashboard"
           icon={<LayoutDashboard size={19} />}
@@ -1282,9 +1215,7 @@ function AdminLayout() {
 
         <button
           type="button"
-          onClick={() =>
-            setMoreOpen((previous) => !previous)
-          }
+          onClick={() => setMoreOpen((previous) => !previous)}
           aria-label="More admin pages"
           aria-expanded={moreOpen}
           className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-2 py-2 transition-colors ${
@@ -1293,17 +1224,10 @@ function AdminLayout() {
               : "text-[#85838A] dark:text-[#B5B5B5]"
           }`}
         >
-          {moreOpen ? (
-            <X size={19} />
-          ) : (
-            <MoreHorizontal size={19} />
-          )}
+          {moreOpen ? <X size={19} /> : <MoreHorizontal size={19} />}
 
-          <span className="text-[9px] font-medium">
-            More
-          </span>
+          <span className="text-[9px] font-medium">More</span>
         </button>
-
       </nav>
     </div>
   );

@@ -1,6 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { ArrowLeft, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  Save,
+  ImagePlus,
+  Video,
+  X,
+  Play,
+  CheckCircle2,
+} from "lucide-react";
 
 import {
   useCreateProductMutation,
@@ -10,10 +19,104 @@ import {
 
 import type { ProductRequest } from "../../services/api/productApi";
 
+interface MediaFile {
+  id: string;
+  file: File;
+  preview: string;
+}
+
+interface StoredProductMedia {
+  id: number;
+  productId: number;
+  productName: string;
+  sku: string;
+  images: {
+    name: string;
+    type: string;
+    blob: Blob;
+  }[];
+  video: {
+    name: string;
+    type: string;
+    blob: Blob;
+  } | null;
+  savedAt: string;
+}
+
+const DB_NAME = "kiszara-local-media";
+const STORE_NAME = "productMedia";
+
+const openMediaDB = (): Promise<IDBDatabase> => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: "id" });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () =>
+      reject(request.error ?? new Error("Unable to open media storage."));
+  });
+};
+
+const saveProductMedia = async (
+  record: StoredProductMedia,
+): Promise<void> => {
+  const db = await openMediaDB();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readwrite");
+
+    transaction.objectStore(STORE_NAME).put(record);
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+
+    transaction.onabort = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+};
+
+const getErrorMessage = (error: unknown): string => {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "data" in error
+  ) {
+    const data = error.data;
+
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      "message" in data &&
+      typeof data.message === "string"
+    ) {
+      return data.message;
+    }
+  }
+
+  return "Something went wrong. Please try again.";
+};
+
 const AddProduct = () => {
   const navigate = useNavigate();
 
   const [createProduct, { isLoading }] = useCreateProductMutation();
+
   const { data: categoriesData } = useGetProductCategoriesQuery();
   const { data: brandsData } = useGetProductBrandsQuery();
 
@@ -29,26 +132,179 @@ const AddProduct = () => {
     isFeatured: false,
   });
 
+  const [images, setImages] = useState<MediaFile[]>([]);
+  const [video, setVideo] = useState<MediaFile | null>(null);
   const [error, setError] = useState("");
+  const [mediaSaved, setMediaSaved] = useState(false);
 
-  const updateField = (
-    field: keyof ProductRequest,
-    value: string | number | boolean | null,
+  // Keep track of preview URLs to revoke them on unmount.
+  const previewUrls = useRef(new Set<string>());
+
+  useEffect(() => {
+    return () => {
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current.clear();
+    };
+  }, []);
+
+  const createPreview = (file: File) => {
+    const preview = URL.createObjectURL(file);
+    previewUrls.current.add(preview);
+    return preview;
+  };
+
+  const removePreview = (preview: string) => {
+    URL.revokeObjectURL(preview);
+    previewUrls.current.delete(preview);
+  };
+
+  const updateField = <K extends keyof ProductRequest>(
+    field: K,
+    value: ProductRequest[K],
   ) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+
+    const validFiles = files.filter(
+      (file) =>
+        file.type.startsWith("image/") &&
+        file.size <= 10 * 1024 * 1024,
+    );
+
+    if (validFiles.length !== files.length) {
+      setError("Some images were rejected. Images must be valid and smaller than 10 MB each.");
+    } else {
+      setError("");
+    }
+
+    const newImages = validFiles.map((file) => ({
+      id: crypto.randomUUID(),
+      file,
+      preview: createPreview(file),
+    }));
+
+    setImages((prev) => [...prev, ...newImages]);
+    setMediaSaved(false);
+
+    event.target.value = "";
+  };
+
+  const handleVideoUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      setError("Please select a valid video file.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      setError("Video size must not exceed 100 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    if (video) {
+      removePreview(video.preview);
+    }
+
+    setVideo({
+      id: crypto.randomUUID(),
+      file,
+      preview: createPreview(file),
+    });
+
+    setError("");
+    setMediaSaved(false);
+
+    event.target.value = "";
+  };
+
+  const removeImage = (id: string) => {
+    setImages((prev) => {
+      const selected = prev.find((image) => image.id === id);
+
+      if (selected) {
+        removePreview(selected.preview);
+      }
+
+      return prev.filter((image) => image.id !== id);
+    });
+
+    setMediaSaved(false);
+  };
+
+  const removeVideo = () => {
+    if (video) {
+      removePreview(video.preview);
+    }
+
+    setVideo(null);
+    setMediaSaved(false);
+  };
+
+  const saveMediaLocally = async (productId: number) => {
+    if (images.length === 0 && !video) {
+      return;
+    }
+
+    const record: StoredProductMedia = {
+      id: productId,
+      productId,
+      productName: form.name.trim(),
+      sku: form.sku?.trim() || "",
+      images: images.map(({ file }) => ({
+        name: file.name,
+        type: file.type,
+        blob: file,
+      })),
+      video: video
+        ? {
+            name: video.file.name,
+            type: video.file.type,
+            blob: video.file,
+          }
+        : null,
+      savedAt: new Date().toISOString(),
+    };
+
+    await saveProductMedia(record);
+    setMediaSaved(true);
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
+    setMediaSaved(false);
 
-    if (!form.name.trim() || form.price <= 0) {
-      setError("Product name aur valid price required hain.");
+    if (!form.name.trim()) {
+      setError("Product name is required.");
+      return;
+    }
+
+    if (!Number.isFinite(form.price) || form.price <= 0) {
+      setError("Please enter a valid product price.");
+      return;
+    }
+
+    if (
+      form.salePrice !== null &&
+      form.salePrice !== undefined &&
+      form.salePrice > 0 &&
+      form.salePrice >= form.price
+    ) {
+      setError("Sale price must be lower than the regular price.");
       return;
     }
 
     try {
-      await createProduct({
+      // Step 1: Create the product in the backend.
+      const response = await createProduct({
         ...form,
         name: form.name.trim(),
         sku: form.sku?.trim() || undefined,
@@ -56,10 +312,28 @@ const AddProduct = () => {
         salePrice: form.salePrice || null,
       }).unwrap();
 
+      const product = response.data;
+
+      // Step 2: Save unsupported media locally using the backend product ID.
+      if (images.length > 0 || video) {
+        try {
+          await saveMediaLocally(product.id);
+
+          window.alert(
+            "Product created successfully. Images and video saved in this browser.",
+          );
+        } catch {
+          window.alert(
+            "Product created successfully, but media could not be saved locally. Please try again.",
+          );
+        }
+      } else {
+        window.alert("Product created successfully.");
+      }
+
       navigate("/admin/products");
     } catch (err) {
-      const apiError = err as { data?: { message?: string } };
-      setError(apiError.data?.message || "Product create nahi ho saka.");
+      setError(getErrorMessage(err));
     }
   };
 
@@ -67,6 +341,7 @@ const AddProduct = () => {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex items-center gap-4">
         <button
+          type="button"
           onClick={() => navigate("/admin/products")}
           className="rounded-xl border border-gray-200 p-2 hover:bg-gray-100"
         >
@@ -74,7 +349,9 @@ const AddProduct = () => {
         </button>
 
         <div>
-          <h1 className="text-2xl font-bold text-[#202020]">Add Product</h1>
+          <h1 className="text-2xl font-bold text-[#202020]">
+            Add Product
+          </h1>
           <p className="mt-1 text-sm text-gray-500">
             Create a new product for your store.
           </p>
@@ -82,9 +359,13 @@ const AddProduct = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Basic Information */}
+
         <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 md:grid-cols-2">
           <div className="md:col-span-2">
-            <h2 className="font-semibold text-[#202020]">Basic Information</h2>
+            <h2 className="font-semibold text-[#202020]">
+              Basic Information
+            </h2>
           </div>
 
           <label className="space-y-2">
@@ -113,11 +394,15 @@ const AddProduct = () => {
             <select
               value={form.categoryId ?? ""}
               onChange={(e) =>
-                updateField("categoryId", e.target.value ? Number(e.target.value) : null)
+                updateField(
+                  "categoryId",
+                  e.target.value ? Number(e.target.value) : null,
+                )
               }
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
             >
               <option value="">Select category</option>
+
               {(categoriesData?.data ?? []).map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -131,11 +416,15 @@ const AddProduct = () => {
             <select
               value={form.brandId ?? ""}
               onChange={(e) =>
-                updateField("brandId", e.target.value ? Number(e.target.value) : null)
+                updateField(
+                  "brandId",
+                  e.target.value ? Number(e.target.value) : null,
+                )
               }
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
             >
               <option value="">Select brand</option>
+
               {(brandsData?.data ?? []).map((brand) => (
                 <option key={brand.id} value={brand.id}>
                   {brand.name}
@@ -156,31 +445,180 @@ const AddProduct = () => {
           </label>
         </section>
 
+        {/* Product Media */}
+
+        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+          <div>
+            <h2 className="font-semibold text-[#202020]">
+              Product Images & Video
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Upload product images and video. Media is stored locally in this browser because the current backend API does not support media uploads.
+            </p>
+          </div>
+
+          {/* Image Upload */}
+
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[#202020]">
+                Product Images
+              </h3>
+              <span className="text-xs text-gray-500">
+                {images.length} images selected
+              </span>
+            </div>
+
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4]">
+              <ImagePlus size={32} className="mb-3 text-[#A66D70]" />
+
+              <span className="text-sm font-medium">
+                Click to upload images
+              </span>
+
+              <span className="mt-1 text-xs text-gray-500">
+                PNG, JPG, WEBP · Maximum 10 MB per image
+              </span>
+
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+            </label>
+
+            {images.length > 0 && (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                {images.map((image) => (
+                  <div
+                    key={image.id}
+                    className="group relative overflow-hidden rounded-xl border border-gray-200"
+                  >
+                    <img
+                      src={image.preview}
+                      alt={image.file.name}
+                      className="h-36 w-full object-cover"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => removeImage(image.id)}
+                      className="absolute right-2 top-2 rounded-full bg-white p-1.5 text-red-600 shadow hover:bg-red-50"
+                      title="Remove image"
+                    >
+                      <X size={16} />
+                    </button>
+
+                    <p className="truncate p-2 text-xs text-gray-600">
+                      {image.file.name}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Video Upload */}
+
+          <div className="space-y-3 border-t border-gray-100 pt-5">
+            <h3 className="text-sm font-semibold text-[#202020]">
+              Product Video
+            </h3>
+
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4]">
+              <Video size={32} className="mb-3 text-[#A66D70]" />
+
+              <span className="text-sm font-medium">
+                Click to upload product video
+              </span>
+
+              <span className="mt-1 text-xs text-gray-500">
+                MP4, WEBM, MOV · Maximum 100 MB
+              </span>
+
+              <input
+                type="file"
+                accept="video/*"
+                onChange={handleVideoUpload}
+                className="hidden"
+              />
+            </label>
+
+            {video && (
+              <div className="rounded-xl border border-gray-200 p-3">
+                <video
+                  src={video.preview}
+                  controls
+                  className="max-h-72 w-full rounded-lg bg-black"
+                />
+
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2 text-sm text-gray-600">
+                    <Play size={16} className="shrink-0" />
+                    <span className="truncate">{video.file.name}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={removeVideo}
+                    className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <X size={15} />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {mediaSaved && (
+            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+              <CheckCircle2 size={18} />
+              Media saved successfully in this browser.
+            </div>
+          )}
+        </section>
+
+        {/* Pricing & Status */}
+
         <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 md:grid-cols-2">
-          <h2 className="font-semibold md:col-span-2">Pricing & Status</h2>
+          <h2 className="font-semibold md:col-span-2">
+            Pricing & Status
+          </h2>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Regular Price (PKR) *</span>
+            <span className="text-sm font-medium">
+              Regular Price (PKR) *
+            </span>
             <input
               required
               min="0.01"
               step="0.01"
               type="number"
               value={form.price || ""}
-              onChange={(e) => updateField("price", Number(e.target.value))}
+              onChange={(e) =>
+                updateField("price", Number(e.target.value))
+              }
               className="w-full rounded-xl border border-gray-200 px-4 py-3"
             />
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Sale Price (PKR)</span>
+            <span className="text-sm font-medium">
+              Sale Price (PKR)
+            </span>
             <input
               min="0"
               step="0.01"
               type="number"
               value={form.salePrice ?? ""}
               onChange={(e) =>
-                updateField("salePrice", e.target.value ? Number(e.target.value) : null)
+                updateField(
+                  "salePrice",
+                  e.target.value ? Number(e.target.value) : null,
+                )
               }
               className="w-full rounded-xl border border-gray-200 px-4 py-3"
             />
@@ -190,7 +628,12 @@ const AddProduct = () => {
             <span className="text-sm font-medium">Status</span>
             <select
               value={form.status}
-              onChange={(e) => updateField("status", e.target.value)}
+              onChange={(e) =>
+                updateField(
+                  "status",
+                  e.target.value as ProductRequest["status"],
+                )
+              }
               className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
             >
               <option value="active">Active</option>
@@ -203,10 +646,14 @@ const AddProduct = () => {
             <input
               type="checkbox"
               checked={form.isFeatured}
-              onChange={(e) => updateField("isFeatured", e.target.checked)}
+              onChange={(e) =>
+                updateField("isFeatured", e.target.checked)
+              }
               className="h-4 w-4 accent-[#A66D70]"
             />
-            <span className="text-sm font-medium">Featured Product</span>
+            <span className="text-sm font-medium">
+              Featured Product
+            </span>
           </label>
         </section>
 
@@ -215,6 +662,8 @@ const AddProduct = () => {
             {error}
           </p>
         )}
+
+        {/* Actions */}
 
         <div className="flex justify-end gap-3">
           <button
