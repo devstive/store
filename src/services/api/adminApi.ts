@@ -40,10 +40,39 @@ export const adminApi = baseApi.injectEndpoints({
       query: (id) => `/admin/users/${id}`,
       providesTags: ["Admin"],
     }),
+
+    getDashboardResource: builder.query<unknown, string>({
+      query: (endpoint) => endpoint,
+
+      transformResponse: (response: unknown) => {
+        const envelope = response as {
+          success?: boolean;
+          message?: string;
+          data?: unknown;
+        };
+
+        if (envelope?.success === false) {
+          throw new Error(
+            envelope.message || "Unable to fetch dashboard data."
+          );
+        }
+
+        if (
+          response &&
+          typeof response === "object" &&
+          Object.prototype.hasOwnProperty.call(response, "data")
+        ) {
+          return envelope.data;
+        }
+
+        return response;
+      },
+    }),
   }),
 });
 
 export const {
   useGetAdminDashboardQuery,
   useGetAdminProfileQuery,
+  useLazyGetDashboardResourceQuery,
 } = adminApi;

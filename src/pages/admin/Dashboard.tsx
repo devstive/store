@@ -19,11 +19,12 @@ import {
   Boxes,
   RotateCcw,
 } from "lucide-react";
+import { useLazyGetDashboardResourceQuery } from "../../services/api/adminApi";
 
-// API CONFIGURATION
-const API_URL = (
-  import.meta.env.VITE_API_BASE_URL || "/api/v1"
-).replace(/\/+$/, "");
+// // API CONFIGURATION
+// const API_URL = (
+//   import.meta.env.VITE_API_BASE_URL || "/api/v1"
+// ).replace(/\/+$/, "");
 
 // BACKEND RESPONSE TYPES
 interface DashboardStats {
@@ -132,11 +133,11 @@ interface DashboardData {
   notifications: AdminNotification[];
 }
 
-interface ApiEnvelope<T> {
-  success?: boolean;
-  message?: string;
-  data?: T;
-}
+// interface ApiEnvelope<T> {
+//   success?: boolean;
+//   message?: string;
+//   data?: T;
+// }
 
 const EMPTY_STATS: DashboardStats = {
   totalUsers: 0,
@@ -147,55 +148,55 @@ const EMPTY_STATS: DashboardStats = {
 };
 
 // API HELPER
-async function fetchApi<T>(
-  endpoint: string,
-  token: string
-): Promise<T> {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-      "ngrok-skip-browser-warning": "true",
-    },
-  });
+// async function fetchApi<T>(
+//   endpoint: string,
+//   token: string
+// ): Promise<T> {
+//   const response = await fetch(`${API_URL}${endpoint}`, {
+//     method: "GET",
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//       Accept: "application/json",
+//       "ngrok-skip-browser-warning": "true",
+//     },
+//   });
 
-  const raw = await response.text();
-  let result: ApiEnvelope<T> | T;
+//   const raw = await response.text();
+//   let result: ApiEnvelope<T> | T;
 
-  try {
-    result = raw ? JSON.parse(raw) : {};
-  } catch {
-    throw new Error(
-      `Server returned an invalid response (${response.status}).`
-    );
-  }
+//   try {
+//     result = raw ? JSON.parse(raw) : {};
+//   } catch {
+//     throw new Error(
+//       `Server returned an invalid response (${response.status}).`
+//     );
+//   }
 
-  const envelope = result as ApiEnvelope<T>;
+//   const envelope = result as ApiEnvelope<T>;
 
-  if (!response.ok) {
-    throw new Error(
-      envelope.message ||
-        `Request failed with status ${response.status}.`
-    );
-  }
+//   if (!response.ok) {
+//     throw new Error(
+//       envelope.message ||
+//         `Request failed with status ${response.status}.`
+//     );
+//   }
 
-  if (envelope.success === false) {
-    throw new Error(
-      envelope.message || "Unable to fetch data."
-    );
-  }
+//   if (envelope.success === false) {
+//     throw new Error(
+//       envelope.message || "Unable to fetch data."
+//     );
+//   }
 
-  if (
-    result &&
-    typeof result === "object" &&
-    Object.prototype.hasOwnProperty.call(result, "data")
-  ) {
-    return envelope.data as T;
-  }
+//   if (
+//     result &&
+//     typeof result === "object" &&
+//     Object.prototype.hasOwnProperty.call(result, "data")
+//   ) {
+//     return envelope.data as T;
+//   }
 
-  return result as T;
-}
+//   return result as T;
+// }
 
 function normalizeArray<T>(
   payload: unknown,
@@ -419,6 +420,9 @@ function MetricCard({
 
 // ADMIN DASHBOARD
 function AdminDashboard() {
+  const [triggerDashboardRequest] =
+    useLazyGetDashboardResourceQuery();
+
   const [dashboard, setDashboard] =
     useState<DashboardData | null>(null);
 
@@ -440,13 +444,13 @@ function AdminDashboard() {
   });
 
   const loadDashboard = useCallback(async () => {
-    const token = localStorage.getItem("kiszara-token");
+    // const token = localStorage.getItem("kiszara-token");
 
-    if (!token) {
-      throw new Error(
-        "Admin token not found. Please login with an authorized admin account."
-      );
-    }
+    // if (!token) {
+    //   throw new Error(
+    //     "Admin token not found. Please login with an authorized admin account."
+    //   );
+    // }
 
     const endpoints = [
       {
@@ -492,10 +496,10 @@ function AdminDashboard() {
     ] as const;
 
     const results = await Promise.allSettled(
-      endpoints.map((endpoint) =>
-        fetchApi<unknown>(endpoint.path, token)
-      )
-    );
+  endpoints.map((endpoint) =>
+    triggerDashboardRequest(endpoint.path).unwrap()
+  )
+);
 
     const nextAvailability = {
       stats: results[0].status === "fulfilled",
@@ -513,10 +517,15 @@ function AdminDashboard() {
     const failed = results.flatMap((result, index) => {
       if (result.status !== "rejected") return [];
 
-      const message =
-        result.reason instanceof Error
-          ? result.reason.message
-          : "Request failed";
+      const reason = result.reason as {
+  message?: string;
+  data?: { message?: string };
+};
+
+const message =
+  reason?.data?.message ||
+  reason?.message ||
+  "Request failed";
 
       return [`${endpoints[index].label}: ${message}`];
     });
@@ -620,7 +629,7 @@ setApiErrors(visibleErrors);
     });
 
     setError("");
-  }, []);
+  }, [triggerDashboardRequest]);
 
   useEffect(() => {
     let active = true;
