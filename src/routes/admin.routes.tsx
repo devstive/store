@@ -16,6 +16,7 @@ import FeaturedProducts from "../pages/admin/FeaturedProducts";
 import Settings from "../pages/admin/Settings";
 import StoreContent from "../pages/admin/StoreContent";
 import HelpSupport from "../pages/admin/HelpSupport";
+import EditProduct from "../pages/admin/EditProduct";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AdminRoutes() {
@@ -27,6 +28,7 @@ function AdminRoutes() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="products" element={<Products />} />
           <Route path="products/add" element={<AddProduct />} />
+          <Route path="products/:id/edit" element={<EditProduct />} />
           <Route path="categories" element={<Categories />} />
           <Route path="inventory" element={<Inventory />} />
           <Route path="orders" element={<Orders />} />
@@ -39,7 +41,7 @@ function AdminRoutes() {
           <Route path="settings" element={<Settings />} />
           <Route path="store-content" element={<StoreContent />} />
           <Route path="help" element={<HelpSupport />} />
-        </Route>
+         </Route>
       </Route>
     </Routes>
   );

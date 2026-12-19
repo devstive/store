@@ -1,3 +1,9 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+  .nav-link-clr {
+    @apply text-[#202020] transition-colors hover:text-[#A66D70] hover:font-bold;
+  }
+}

@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -8,6 +9,8 @@ import {
   Pencil,
   Package,
   AlertCircle,
+  CheckCircle2,
+  EyeOff,
 } from "lucide-react";
 import {
   useGetProductsQuery,
@@ -89,14 +92,16 @@ function Products() {
         </div>
 
         <div className="rounded-2xl border border-[#E8E3DE] bg-white p-4 dark:border-[#383838] dark:bg-[#202020]">
-          <p className="text-2xl font-semibold">
+          <CheckCircle2 size={19} className="text-[#A66D70]" />
+          <p className="mt-3 text-2xl font-semibold">
             {products.filter((p) => p.status === "active").length}
           </p>
           <p className="mt-1 text-xs text-[#85838A]">Active Products</p>
         </div>
 
         <div className="col-span-2 rounded-2xl border border-[#E8E3DE] bg-white p-4 dark:border-[#383838] dark:bg-[#202020] sm:col-span-1">
-          <p className="text-2xl font-semibold">
+          <EyeOff size={19} className="text-red-500" />
+          <p className="mt-3 text-2xl font-semibold">
             {products.filter((p) => p.status === "inactive").length}
           </p>
           <p className="mt-1 text-xs text-[#85838A]">Inactive Products</p>

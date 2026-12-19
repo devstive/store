@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from "react";
 import {
   Search,
@@ -15,12 +16,20 @@ import {
 } from "../../services/api/returnApi";
 
 const statusStyles: Record<ReturnStatus, string> = {
-  requested: "bg-amber-50 text-amber-700",
-  approved: "bg-blue-50 text-blue-700",
-  rejected: "bg-red-50 text-red-600",
-  received: "bg-purple-50 text-purple-700",
-  refunded: "bg-green-50 text-green-700",
+  requested:
+    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+  approved:
+    "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400",
+  rejected:
+    "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400",
+  received:
+    "bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400",
+  refunded:
+    "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400",
 };
+
+const inputClass =
+  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#383838] dark:bg-[#202020] dark:text-white dark:[color-scheme:dark]";
 
 function Returns() {
   const { data, isLoading, isError, refetch } = useGetReturnsQuery();
@@ -32,8 +41,10 @@ function Returns() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedReturn, setSelectedReturn] = useState<number | null>(null);
 
+  const allReturns = data?.data ?? [];
+
   const returns = useMemo(() => {
-    return (data?.data ?? [])
+    return allReturns
       .filter((item) => {
         const value = search.toLowerCase();
 
@@ -47,9 +58,7 @@ function Returns() {
       .filter((item) =>
         statusFilter === "all" ? true : item.status === statusFilter,
       );
-  }, [data, search, statusFilter]);
-
-  const allReturns = data?.data ?? [];
+  }, [allReturns, search, statusFilter]);
 
   const count = (status: ReturnStatus) =>
     allReturns.filter((item) => item.status === status).length;
@@ -82,10 +91,10 @@ function Returns() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#202020]">
+        <h1 className="text-2xl font-semibold text-[#202020] dark:text-white">
           Returns & Refunds
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-gray-500 dark:text-[#A3A3A3]">
           Review and manage customer return requests.
         </p>
       </div>
@@ -113,7 +122,7 @@ function Returns() {
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-4">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-[#383838] dark:bg-[#171717]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-sm">
             <Search
@@ -124,7 +133,7 @@ function Returns() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search return, order, customer..."
-              className="w-full rounded-lg border border-gray-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-[#A66D70]"
+              className={`${inputClass} pl-10 pr-3`}
             />
           </div>
 
@@ -132,7 +141,7 @@ function Returns() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-[#A66D70]"
+              className={inputClass}
             >
               <option value="all">All Status</option>
               {Object.keys(statusStyles).map((status) => (
@@ -144,7 +153,7 @@ function Returns() {
 
             <button
               onClick={() => refetch()}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm hover:bg-gray-50"
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-[#202020] hover:bg-gray-50 dark:border-[#383838] dark:text-white dark:hover:bg-[#292929]"
             >
               <RefreshCw size={16} />
               Refresh
@@ -153,7 +162,7 @@ function Returns() {
         </div>
 
         {isLoading ? (
-          <p className="py-12 text-center text-sm text-gray-500">
+          <p className="py-12 text-center text-sm text-gray-500 dark:text-[#A3A3A3]">
             Loading returns...
           </p>
         ) : isError ? (
@@ -169,14 +178,14 @@ function Returns() {
             </button>
           </div>
         ) : returns.length === 0 ? (
-          <p className="py-12 text-center text-sm text-gray-500">
+          <p className="py-12 text-center text-sm text-gray-500 dark:text-[#A3A3A3]">
             No return requests found.
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[850px] text-left">
               <thead>
-                <tr className="border-b border-gray-100 text-xs uppercase text-gray-500">
+                <tr className="border-b border-gray-100 text-xs uppercase text-gray-500 dark:border-[#383838] dark:text-[#A3A3A3]">
                   <th className="px-4 py-3 font-medium">Return ID</th>
                   <th className="px-4 py-3 font-medium">Order ID</th>
                   <th className="px-4 py-3 font-medium">Customer ID</th>
@@ -191,18 +200,18 @@ function Returns() {
                 {returns.map((item) => (
                   <tr
                     key={item.id}
-                    className="border-b border-gray-50 last:border-0 hover:bg-gray-50"
+                    className="border-b border-gray-50 last:border-0 hover:bg-gray-50 dark:border-[#303030] dark:hover:bg-[#222222]"
                   >
-                    <td className="px-4 py-4 text-sm font-medium text-gray-800">
+                    <td className="px-4 py-4 text-sm font-medium text-gray-800 dark:text-white">
                       #{item.id}
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       #{item.orderId}
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       #{item.userId}
                     </td>
-                    <td className="max-w-[220px] truncate px-4 py-4 text-sm text-gray-600">
+                    <td className="max-w-[220px] truncate px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       {item.reason}
                     </td>
                     <td className="px-4 py-4">
@@ -212,7 +221,7 @@ function Returns() {
                         {item.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       {new Date(item.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-4">
@@ -240,21 +249,21 @@ function Returns() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl dark:border dark:border-[#383838] dark:bg-[#171717]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#202020]">
+              <h2 className="text-lg font-semibold text-[#202020] dark:text-white">
                 Return #{selected.id}
               </h2>
               <button
                 onClick={() => setSelectedReturn(null)}
-                className="text-sm text-gray-500 hover:text-black"
+                className="text-sm text-gray-500 hover:text-black dark:text-[#A3A3A3] dark:hover:text-white"
               >
                 Close
               </button>
             </div>
 
-            <div className="mt-5 space-y-3 text-sm">
+            <div className="mt-5 space-y-3 text-sm text-gray-700 dark:text-[#D0D0D0]">
               <p>Order ID: #{selected.orderId}</p>
               <p>Customer ID: #{selected.userId}</p>
               <p>Order Item ID: {selected.orderItemId ?? "—"}</p>
@@ -264,7 +273,7 @@ function Returns() {
               </p>
             </div>
 
-            <label className="mt-6 block text-sm font-medium text-gray-700">
+            <label className="mt-6 block text-sm font-medium text-gray-700 dark:text-[#E5E5E5]">
               Update Status
             </label>
             <select
@@ -276,7 +285,7 @@ function Returns() {
                   e.target.value as ReturnStatus,
                 )
               }
-              className="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-[#A66D70] disabled:opacity-50"
+              className={`${inputClass} mt-2 disabled:opacity-50`}
             >
               {Object.keys(statusStyles).map((status) => (
                 <option key={status} value={status}>
@@ -301,12 +310,16 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-[#383838] dark:bg-[#171717]">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">{title}</p>
+        <p className="text-sm text-gray-500 dark:text-[#A3A3A3]">
+          {title}
+        </p>
         <span className="text-[#A66D70]">{icon}</span>
       </div>
-      <p className="mt-3 text-2xl font-semibold text-[#202020]">{value}</p>
+      <p className="mt-3 text-2xl font-semibold text-[#202020] dark:text-white">
+        {value}
+      </p>
     </div>
   );
 }

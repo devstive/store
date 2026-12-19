@@ -1,6 +1,10 @@
+
 import { useMemo, useState } from "react";
 import { Search, Users, UserCheck, UserX, RefreshCw } from "lucide-react";
 import { useGetCustomersQuery } from "../../services/api/customerApi";
+
+const inputClass =
+  "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#383838] dark:bg-[#202020] dark:text-white dark:[color-scheme:dark]";
 
 function Customers() {
   const { data, isLoading, isError, refetch } = useGetCustomersQuery();
@@ -8,11 +12,12 @@ function Customers() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const customers = useMemo(() => {
-    const allUsers = data?.data ?? [];
+  const allCustomers = (data?.data ?? []).filter(
+    (user) => user.role === "customer",
+  );
 
-    return allUsers
-      .filter((user) => user.role === "customer")
+  const customers = useMemo(() => {
+    return allCustomers
       .filter((user) => {
         const value = search.toLowerCase();
 
@@ -28,10 +33,6 @@ function Customers() {
       });
   }, [data, search, statusFilter]);
 
-  const allCustomers = (data?.data ?? []).filter(
-    (user) => user.role === "customer",
-  );
-
   const activeCount = allCustomers.filter(
     (user) => user.status === "active",
   ).length;
@@ -43,8 +44,10 @@ function Customers() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-[#202020]">Customers</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1 className="text-2xl font-semibold text-[#202020] dark:text-white">
+          Customers
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-[#A3A3A3]">
           View and manage your registered customers.
         </p>
       </div>
@@ -67,7 +70,7 @@ function Customers() {
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-4">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-[#383838] dark:bg-[#171717]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-sm">
             <Search
@@ -78,7 +81,7 @@ function Customers() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customers..."
-              className="w-full rounded-lg border border-gray-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-[#A66D70]"
+              className={`${inputClass} pl-10 pr-3`}
             />
           </div>
 
@@ -86,7 +89,7 @@ function Customers() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-[#A66D70]"
+              className={inputClass}
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -95,7 +98,7 @@ function Customers() {
 
             <button
               onClick={() => refetch()}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm hover:bg-gray-50"
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-[#202020] hover:bg-gray-50 dark:border-[#383838] dark:text-white dark:hover:bg-[#292929]"
             >
               <RefreshCw size={16} />
               Refresh
@@ -104,7 +107,7 @@ function Customers() {
         </div>
 
         {isLoading ? (
-          <p className="py-12 text-center text-sm text-gray-500">
+          <p className="py-12 text-center text-sm text-gray-500 dark:text-[#A3A3A3]">
             Loading customers...
           </p>
         ) : isError ? (
@@ -120,14 +123,14 @@ function Customers() {
             </button>
           </div>
         ) : customers.length === 0 ? (
-          <p className="py-12 text-center text-sm text-gray-500">
+          <p className="py-12 text-center text-sm text-gray-500 dark:text-[#A3A3A3]">
             No customers found.
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[700px] text-left">
               <thead>
-                <tr className="border-b border-gray-100 text-xs uppercase text-gray-500">
+                <tr className="border-b border-gray-100 text-xs uppercase text-gray-500 dark:border-[#383838] dark:text-[#A3A3A3]">
                   <th className="px-4 py-3 font-medium">Customer</th>
                   <th className="px-4 py-3 font-medium">Phone</th>
                   <th className="px-4 py-3 font-medium">Customer ID</th>
@@ -140,24 +143,24 @@ function Customers() {
                 {customers.map((customer) => (
                   <tr
                     key={customer.id}
-                    className="border-b border-gray-50 last:border-0 hover:bg-gray-50"
+                    className="border-b border-gray-50 last:border-0 hover:bg-gray-50 dark:border-[#303030] dark:hover:bg-[#222222]"
                   >
                     <td className="px-4 py-4">
                       <div>
-                        <p className="text-sm font-medium text-gray-800">
+                        <p className="text-sm font-medium text-gray-800 dark:text-white">
                           {customer.fullName}
                         </p>
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-[#A3A3A3]">
                           {customer.email}
                         </p>
                       </div>
                     </td>
 
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       {customer.phone || "—"}
                     </td>
 
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       #{customer.id}
                     </td>
 
@@ -165,15 +168,15 @@ function Customers() {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-medium ${
                           customer.status === "active"
-                            ? "bg-green-50 text-green-700"
-                            : "bg-red-50 text-red-600"
+                            ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                            : "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
                         }`}
                       >
                         {customer.status}
                       </span>
                     </td>
 
-                    <td className="px-4 py-4 text-sm text-gray-600">
+                    <td className="px-4 py-4 text-sm text-gray-600 dark:text-[#D0D0D0]">
                       {new Date(customer.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
@@ -197,12 +200,16 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5">
+    <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-[#383838] dark:bg-[#171717]">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">{title}</p>
+        <p className="text-sm text-gray-500 dark:text-[#A3A3A3]">
+          {title}
+        </p>
         <span className="text-[#A66D70]">{icon}</span>
       </div>
-      <p className="mt-3 text-2xl font-semibold text-[#202020]">{value}</p>
+      <p className="mt-3 text-2xl font-semibold text-[#202020] dark:text-white">
+        {value}
+      </p>
     </div>
   );
 }

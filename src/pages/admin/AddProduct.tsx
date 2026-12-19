@@ -46,6 +46,15 @@ interface StoredProductMedia {
 const DB_NAME = "kiszara-local-media";
 const STORE_NAME = "productMedia";
 
+const inputClass =
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#383838] dark:bg-[#202020] dark:text-white dark:[color-scheme:dark]";
+
+const labelClass =
+  "text-sm font-medium text-[#202020] dark:text-[#E5E5E5]";
+
+const mutedClass =
+  "text-sm text-gray-500 dark:text-[#A3A3A3]";
+
 const openMediaDB = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
@@ -92,11 +101,7 @@ const saveProductMedia = async (
 };
 
 const getErrorMessage = (error: unknown): string => {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "data" in error
-  ) {
+  if (typeof error === "object" && error !== null && "data" in error) {
     const data = error.data;
 
     if (
@@ -137,7 +142,6 @@ const AddProduct = () => {
   const [error, setError] = useState("");
   const [mediaSaved, setMediaSaved] = useState(false);
 
-  // Keep track of preview URLs to revoke them on unmount.
   const previewUrls = useRef(new Set<string>());
 
   useEffect(() => {
@@ -175,7 +179,9 @@ const AddProduct = () => {
     );
 
     if (validFiles.length !== files.length) {
-      setError("Some images were rejected. Images must be valid and smaller than 10 MB each.");
+      setError(
+        "Some images were rejected. Images must be valid and smaller than 10 MB each.",
+      );
     } else {
       setError("");
     }
@@ -249,9 +255,7 @@ const AddProduct = () => {
   };
 
   const saveMediaLocally = async (productId: number) => {
-    if (images.length === 0 && !video) {
-      return;
-    }
+    if (images.length === 0 && !video) return;
 
     const record: StoredProductMedia = {
       id: productId,
@@ -303,7 +307,6 @@ const AddProduct = () => {
     }
 
     try {
-      // Step 1: Create the product in the backend.
       const response = await createProduct({
         ...form,
         name: form.name.trim(),
@@ -314,7 +317,6 @@ const AddProduct = () => {
 
       const product = response.data;
 
-      // Step 2: Save unsupported media locally using the backend product ID.
       if (images.length > 0 || video) {
         try {
           await saveMediaLocally(product.id);
@@ -343,54 +345,52 @@ const AddProduct = () => {
         <button
           type="button"
           onClick={() => navigate("/admin/products")}
-          className="rounded-xl border border-gray-200 p-2 hover:bg-gray-100"
+          className="rounded-xl border border-gray-200 p-2 text-[#202020] hover:bg-gray-100 dark:border-[#383838] dark:text-white dark:hover:bg-[#333333]"
         >
           <ArrowLeft size={20} />
         </button>
 
         <div>
-          <h1 className="text-2xl font-bold text-[#202020]">
+          <h1 className="text-2xl font-bold text-[#202020] dark:text-white">
             Add Product
           </h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-gray-500 dark:text-[#A3A3A3]">
             Create a new product for your store.
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Information */}
-
-        <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 md:grid-cols-2">
+        <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#383838] dark:bg-[#262626] md:grid-cols-2">
           <div className="md:col-span-2">
-            <h2 className="font-semibold text-[#202020]">
+            <h2 className="font-semibold text-[#202020] dark:text-white">
               Basic Information
             </h2>
           </div>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Product Name *</span>
+            <span className={labelClass}>Product Name *</span>
             <input
               required
               value={form.name}
               onChange={(e) => updateField("name", e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#A66D70]"
+              className={inputClass}
               placeholder="Enter product name"
             />
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">SKU</span>
+            <span className={labelClass}>SKU</span>
             <input
               value={form.sku || ""}
               onChange={(e) => updateField("sku", e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#A66D70]"
+              className={inputClass}
               placeholder="Enter SKU"
             />
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Category</span>
+            <span className={labelClass}>Category</span>
             <select
               value={form.categoryId ?? ""}
               onChange={(e) =>
@@ -399,10 +399,9 @@ const AddProduct = () => {
                   e.target.value ? Number(e.target.value) : null,
                 )
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
+              className={inputClass}
             >
               <option value="">Select category</option>
-
               {(categoriesData?.data ?? []).map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -412,7 +411,7 @@ const AddProduct = () => {
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Brand</span>
+            <span className={labelClass}>Brand</span>
             <select
               value={form.brandId ?? ""}
               onChange={(e) =>
@@ -421,10 +420,9 @@ const AddProduct = () => {
                   e.target.value ? Number(e.target.value) : null,
                 )
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
+              className={inputClass}
             >
               <option value="">Select brand</option>
-
               {(brandsData?.data ?? []).map((brand) => (
                 <option key={brand.id} value={brand.id}>
                   {brand.name}
@@ -434,49 +432,47 @@ const AddProduct = () => {
           </label>
 
           <label className="space-y-2 md:col-span-2">
-            <span className="text-sm font-medium">Description</span>
+            <span className={labelClass}>Description</span>
             <textarea
               rows={4}
               value={form.description || ""}
               onChange={(e) => updateField("description", e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#A66D70]"
+              className={inputClass}
               placeholder="Write product description..."
             />
           </label>
         </section>
 
-        {/* Product Media */}
-
-        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#383838] dark:bg-[#262626]">
           <div>
-            <h2 className="font-semibold text-[#202020]">
+            <h2 className="font-semibold text-[#202020] dark:text-white">
               Product Images & Video
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Upload product images and video. Media is stored locally in this browser because the current backend API does not support media uploads.
+            <p className={`mt-1 ${mutedClass}`}>
+              Upload product images and video. Media is stored locally in this
+              browser because the current backend API does not support media
+              uploads.
             </p>
           </div>
 
-          {/* Image Upload */}
-
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#202020]">
+              <h3 className="text-sm font-semibold text-[#202020] dark:text-white">
                 Product Images
               </h3>
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-gray-500 dark:text-[#A3A3A3]">
                 {images.length} images selected
               </span>
             </div>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4]">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4] dark:border-[#555555] dark:hover:bg-[#303030]">
               <ImagePlus size={32} className="mb-3 text-[#A66D70]" />
 
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium text-[#202020] dark:text-white">
                 Click to upload images
               </span>
 
-              <span className="mt-1 text-xs text-gray-500">
+              <span className="mt-1 text-xs text-gray-500 dark:text-[#A3A3A3]">
                 PNG, JPG, WEBP · Maximum 10 MB per image
               </span>
 
@@ -494,7 +490,7 @@ const AddProduct = () => {
                 {images.map((image) => (
                   <div
                     key={image.id}
-                    className="group relative overflow-hidden rounded-xl border border-gray-200"
+                    className="group relative overflow-hidden rounded-xl border border-gray-200 dark:border-[#383838]"
                   >
                     <img
                       src={image.preview}
@@ -511,7 +507,7 @@ const AddProduct = () => {
                       <X size={16} />
                     </button>
 
-                    <p className="truncate p-2 text-xs text-gray-600">
+                    <p className="truncate p-2 text-xs text-gray-600 dark:text-[#A3A3A3]">
                       {image.file.name}
                     </p>
                   </div>
@@ -520,21 +516,19 @@ const AddProduct = () => {
             )}
           </div>
 
-          {/* Video Upload */}
-
-          <div className="space-y-3 border-t border-gray-100 pt-5">
-            <h3 className="text-sm font-semibold text-[#202020]">
+          <div className="space-y-3 border-t border-gray-100 pt-5 dark:border-[#383838]">
+            <h3 className="text-sm font-semibold text-[#202020] dark:text-white">
               Product Video
             </h3>
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4]">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 p-8 text-center transition hover:border-[#A66D70] hover:bg-[#F7F6F4] dark:border-[#555555] dark:hover:bg-[#303030]">
               <Video size={32} className="mb-3 text-[#A66D70]" />
 
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium text-[#202020] dark:text-white">
                 Click to upload product video
               </span>
 
-              <span className="mt-1 text-xs text-gray-500">
+              <span className="mt-1 text-xs text-gray-500 dark:text-[#A3A3A3]">
                 MP4, WEBM, MOV · Maximum 100 MB
               </span>
 
@@ -547,7 +541,7 @@ const AddProduct = () => {
             </label>
 
             {video && (
-              <div className="rounded-xl border border-gray-200 p-3">
+              <div className="rounded-xl border border-gray-200 p-3 dark:border-[#383838]">
                 <video
                   src={video.preview}
                   controls
@@ -555,7 +549,7 @@ const AddProduct = () => {
                 />
 
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2 text-sm text-gray-600">
+                  <div className="flex min-w-0 items-center gap-2 text-sm text-gray-600 dark:text-[#A3A3A3]">
                     <Play size={16} className="shrink-0" />
                     <span className="truncate">{video.file.name}</span>
                   </div>
@@ -563,7 +557,7 @@ const AddProduct = () => {
                   <button
                     type="button"
                     onClick={removeVideo}
-                    className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50"
+                    className="flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                   >
                     <X size={15} />
                     Remove
@@ -574,24 +568,20 @@ const AddProduct = () => {
           </div>
 
           {mediaSaved && (
-            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300">
               <CheckCircle2 size={18} />
               Media saved successfully in this browser.
             </div>
           )}
         </section>
 
-        {/* Pricing & Status */}
-
-        <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 md:grid-cols-2">
-          <h2 className="font-semibold md:col-span-2">
+        <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#383838] dark:bg-[#262626] md:grid-cols-2">
+          <h2 className="font-semibold text-[#202020] dark:text-white md:col-span-2">
             Pricing & Status
           </h2>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">
-              Regular Price (PKR) *
-            </span>
+            <span className={labelClass}>Regular Price (PKR) *</span>
             <input
               required
               min="0.01"
@@ -601,14 +591,12 @@ const AddProduct = () => {
               onChange={(e) =>
                 updateField("price", Number(e.target.value))
               }
-              className="w-full rounded-xl border border-gray-200 px-4 py-3"
+              className={inputClass}
             />
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">
-              Sale Price (PKR)
-            </span>
+            <span className={labelClass}>Sale Price (PKR)</span>
             <input
               min="0"
               step="0.01"
@@ -620,12 +608,12 @@ const AddProduct = () => {
                   e.target.value ? Number(e.target.value) : null,
                 )
               }
-              className="w-full rounded-xl border border-gray-200 px-4 py-3"
+              className={inputClass}
             />
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium">Status</span>
+            <span className={labelClass}>Status</span>
             <select
               value={form.status}
               onChange={(e) =>
@@ -634,7 +622,7 @@ const AddProduct = () => {
                   e.target.value as ProductRequest["status"],
                 )
               }
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3"
+              className={inputClass}
             >
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -651,25 +639,21 @@ const AddProduct = () => {
               }
               className="h-4 w-4 accent-[#A66D70]"
             />
-            <span className="text-sm font-medium">
-              Featured Product
-            </span>
+            <span className={labelClass}>Featured Product</span>
           </label>
         </section>
 
         {error && (
-          <p className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
+          <p className="rounded-xl bg-red-50 p-4 text-sm text-red-600 dark:bg-red-950/40 dark:text-red-300">
             {error}
           </p>
         )}
-
-        {/* Actions */}
 
         <div className="flex justify-end gap-3">
           <button
             type="button"
             onClick={() => navigate("/admin/products")}
-            className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium"
+            className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-medium text-[#202020] hover:bg-gray-100 dark:border-[#383838] dark:text-white dark:hover:bg-[#333333]"
           >
             Cancel
           </button>

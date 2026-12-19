@@ -3,7 +3,7 @@ import { baseApi } from "./baseApi";
 export interface InventoryItem {
   id: number;
   productId: number;
-  supplierId: number | null;
+  // supplierId: number | null;
   variantId: number | null;
   quantity: number;
   reservedQuantity: number;
@@ -14,7 +14,7 @@ export interface InventoryItem {
 
 export interface InventoryRequest {
   productId: number;
-  supplierId?: number | null;
+  // supplierId?: number | null;
   variantId?: number | null;
   quantity: number;
   reservedQuantity?: number;

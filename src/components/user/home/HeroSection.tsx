@@ -1,20 +1,21 @@
 import {Link} from "react-router";
+import heroVideo from "../../../images/hero-6mb.webm";
 
 
 function HeroSection () {
     return(
         <section className="relative isolate min-h-[650px] overflow-hidden lg:min-h-[750px]">
-            <video 
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
-            autoPlay
-            loop 
-            muted
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-             poster="/images/hero-poster.jpg">
-            <source  src="/images/hero-6mb.webm" type="video/webm" />
-            </video>
+            <video
+  className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
+  autoPlay
+  loop
+  muted
+  playsInline
+  preload="metadata"
+  aria-hidden="true"
+>
+  <source src={heroVideo} type="video/webm" />
+</video>
 
             <div
             className="absolute inset-0 bg-black/50 z-10"

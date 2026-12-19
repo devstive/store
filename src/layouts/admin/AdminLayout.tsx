@@ -1,3 +1,4 @@
+
 import {
   Link,
   NavLink,
@@ -5,7 +6,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, FormEvent } from "react";
 
 import {
@@ -18,7 +19,6 @@ import {
   Moon,
   MoreHorizontal,
   Package,
-  Plus,
   RefreshCcw,
   Search,
   Shapes,
@@ -183,11 +183,11 @@ const mobileMoreLinks = [
     path: "/admin/inventory",
     icon: Warehouse,
   },
-  {
-    name: "Customers",
-    path: "/admin/customers",
-    icon: Users,
-  },
+  // {
+  //   name: "Customers",
+  //   path: "/admin/customers",
+  //   icon: Users,
+  // },
   {
     name: "Returns",
     path: "/admin/returns",
@@ -335,6 +335,11 @@ function AdminLayout() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
+  // Dropdown Refs
+  const searchRef = useRef<HTMLDivElement>(null);
+  const notificationsRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+
   const [isDark, setIsDark] = useState(
     () => localStorage.getItem("kiszara-theme") === "dark"
   );
@@ -378,13 +383,15 @@ function AdminLayout() {
   );
 
   // Theme
-  useEffect(() => {
-    localStorage.setItem("kiszara-theme", isDark ? "dark" : "light");
+useEffect(() => {
+  localStorage.setItem("kiszara-theme", isDark ? "dark" : "light");
 
-    document.documentElement.style.colorScheme = isDark
-      ? "dark"
-      : "light";
-  }, [isDark]);
+  document.documentElement.classList.toggle("dark", isDark);
+
+  document.documentElement.style.colorScheme = isDark
+    ? "dark"
+    : "light";
+}, [isDark]);
 
   // Update profile form when profile loads
   useEffect(() => {
@@ -417,6 +424,46 @@ function AdminLayout() {
     return () =>
       window.removeEventListener("keydown", handleEscape);
   }, []);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    function handleOutsideClick(event: MouseEvent) {
+      const target = event.target as Node;
+
+      if (!searchRef.current?.contains(target)) {
+        setSearchOpen(false);
+      }
+
+      if (!notificationsRef.current?.contains(target)) {
+        setNotificationsOpen(false);
+      }
+
+      if (!profileRef.current?.contains(target)) {
+        setProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  // Close mobile menu when switching to desktop screen
+useEffect(() => {
+  const handleResize = () => {
+    if (window.innerWidth >= 768) {
+      setMoreOpen(false);
+    }
+  };
+
+  window.addEventListener("resize", handleResize);
+
+  return () => {
+    window.removeEventListener("resize", handleResize);
+  };
+}, []);
 
   // Logout
   function handleLogout() {
@@ -526,7 +573,7 @@ function AdminLayout() {
           {/* HEADER ACTIONS */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* SEARCH */}
-            <div className="relative">
+            <div ref={searchRef} className="relative">
               <button
                 type="button"
                 aria-label="Search admin pages"
@@ -601,7 +648,7 @@ function AdminLayout() {
             </button>
 
             {/* NOTIFICATIONS */}
-            <div className="relative">
+            <div ref={notificationsRef} className="relative">
               <button
                 type="button"
                 aria-label="Notifications"
@@ -697,7 +744,7 @@ function AdminLayout() {
             <div className="hidden h-9 w-px bg-[#E8E3DE] dark:bg-[#404040] sm:block" />
 
             {/* ADMIN PROFILE DROPDOWN */}
-            <div className="relative">
+            <div ref={profileRef} className="relative">
               <button
                 type="button"
                 aria-label="Admin profile menu"
@@ -1117,7 +1164,7 @@ function AdminLayout() {
 
       {/* MOBILE MORE MENU */}
       {moreOpen && (
-        <div className="fixed bottom-[76px] left-3 right-3 z-[60] max-h-[75dvh] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E3DE] bg-[#FAF8F5] p-4 shadow-2xl dark:border-[#383838] dark:bg-[#202020]">
+        <div className="fixed bottom-[76px] left-3 right-3 z-[60] max-h-[75dvh] overflow-y-auto overscroll-contain rounded-2xl border border-[#E8E3DE] bg-[#FAF8F5] p-4 shadow-2xl dark:border-[#383838] dark:bg-[#202020] md:hidden">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-sm font-semibold">Admin Menu</h3>
 
@@ -1157,7 +1204,7 @@ function AdminLayout() {
             })}
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={() => {
               setMoreOpen(false);
@@ -1176,7 +1223,7 @@ function AdminLayout() {
           >
             <LogOut size={17} />
             Logout
-          </button>
+          </button> */}
         </div>
       )}
 
@@ -1207,11 +1254,11 @@ function AdminLayout() {
         </MobileNavItem>
 
         <MobileNavItem
-          to="/admin/products/add"
-          icon={<Plus size={19} />}
-        >
-          Add
-        </MobileNavItem>
+  to="/admin/customers"
+  icon={<Users size={19} />}
+>
+  Customers
+</MobileNavItem>
 
         <button
           type="button"

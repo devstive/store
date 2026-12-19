@@ -101,9 +101,22 @@ function Reviews() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard title="Total Reviews" value={reviews.length} />
-        <StatCard title="Approved" value={approvedCount} />
-        <StatCard title="Pending Approval" value={pendingCount} />
+        <StatCard
+          title="Total Reviews"
+          value={reviews.length}
+          icon={<MessageSquare size={21} />}
+        />
+        <StatCard
+          title="Approved"
+          value={approvedCount}
+          icon={<CheckCircle2 size={21} />}
+        />
+        <StatCard
+          title="Pending Approval"
+          value={pendingCount}
+          icon={<XCircle size={21} />}
+          inactive
+        />
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-[#202020] sm:flex-row">
@@ -244,11 +257,30 @@ function Reviews() {
   );
 }
 
-function StatCard({ title, value }: { title: string; value: number }) {
+function StatCard({
+  title,
+  value,
+  icon,
+  inactive = false,
+}: {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  inactive?: boolean;
+}) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-[#202020]">
+      <div
+        className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg ${
+          inactive
+            ? "bg-red-500/10 text-red-500"
+            : "bg-[#A66D70]/10 text-[#A66D70]"
+        }`}
+      >
+        {icon}
+      </div>
       <p className="text-sm text-gray-500">{title}</p>
-      <p className="mt-2 text-2xl font-bold">{value}</p>
+      <p className="mt-1 text-2xl font-bold">{value}</p>
     </div>
   );
 }

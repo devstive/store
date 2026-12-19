@@ -192,6 +192,7 @@ function Coupons() {
           title="Inactive Coupons"
           value={inactiveCount}
           icon={<AlertCircle size={21} />}
+          inactive
         />
       </div>
 
@@ -299,7 +300,7 @@ function Coupons() {
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           coupon.isActive
                             ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-600"
+                            : "bg-red-100 text-red-600"
                         }`}
                       >
                         {coupon.isActive ? "Active" : "Inactive"}
@@ -531,14 +532,22 @@ function StatCard({
   title,
   value,
   icon,
+  inactive = false,
 }: {
   title: string;
   value: number;
   icon: React.ReactNode;
+  inactive?: boolean;
 }) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-[#202020]">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[#A66D70]/10 text-[#A66D70]">
+      <div
+        className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg ${
+          inactive
+            ? "bg-red-500/10 text-red-500"
+            : "bg-[#A66D70]/10 text-[#A66D70]"
+        }`}
+      >
         {icon}
       </div>
       <p className="text-sm text-gray-500">{title}</p>
