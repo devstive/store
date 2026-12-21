@@ -17,12 +17,12 @@ import Settings from "../pages/admin/Settings";
 import StoreContent from "../pages/admin/StoreContent";
 import HelpSupport from "../pages/admin/HelpSupport";
 import EditProduct from "../pages/admin/EditProduct";
-// import ProtectedRoute from "./ProtectedRoute";
+import ProtectedRoute from "./ProtectedRoute";
 
 function AdminRoutes() {
   return (
     <Routes>
-      {/* <Route element={<ProtectedRoute />}> */}
+      <Route element={<ProtectedRoute />}>
         <Route element={<AdminLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
@@ -42,7 +42,7 @@ function AdminRoutes() {
           <Route path="store-content" element={<StoreContent />} />
           <Route path="help" element={<HelpSupport />} />
          </Route>
-      {/* </Route> */}
+      </Route>
     </Routes>
   );
 }
