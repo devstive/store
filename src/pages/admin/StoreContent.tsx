@@ -31,7 +31,7 @@ interface StoreContentData {
 const defaultContent: StoreContentData = {
   heroTitle: "Discover Your Style",
   heroSubtitle: "Explore our latest collection.",
-  announcement: "Welcome to KISZARA",
+  announcement: "Welcome to KISZRA",
   bannerImage: "",
 };
 
@@ -466,7 +466,7 @@ export default function StoreContent() {
 
             <div className="relative z-10 max-w-xl">
               <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#D9A5A8]">
-                KISZARA
+                KISZRA
               </p>
 
               <h3 className="text-3xl font-semibold sm:text-4xl">

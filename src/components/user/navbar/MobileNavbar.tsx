@@ -43,7 +43,7 @@ function MobileNavbar() {
           aria-label="KISZARA - Home"
           className="shrink-0 text-2xl font-bold text-[#202020] transition-colors hover:text-[#A66D70]"
         >
-          KISZARA
+          KISZRA
         </Link>
 
         {/* Action Buttons */}

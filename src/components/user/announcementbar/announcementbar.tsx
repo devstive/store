@@ -7,7 +7,7 @@ function AnnouncementBar() {
   const message = (
     <div className="flex shrink-0 items-center gap-8 pr-8">
       <span className="text-xs font-medium tracking-[0.2em]">
-       <span className="font-bold"> KISZARA  </span>— ELEGANCE, REDEFINED.
+       <span className="font-bold"> KISZRA  </span>— ELEGANCE, REDEFINED.
       </span>
 
       <span className="text-[#A66D70]">✦</span>

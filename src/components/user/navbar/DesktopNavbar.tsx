@@ -27,7 +27,7 @@
                 aria-label="KISZARA - Home"
                 className="inline-block text-3xl font-bold leading-relaxed text-[#202020] transition-colors hover:text-[#A66D70]"
                 >
-                KISZARA
+                KISZRA
                 </Link>
             </div>
 
