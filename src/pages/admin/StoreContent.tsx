@@ -22,11 +22,11 @@ interface StoreContentData {
   bannerImage: string;
 }
 
-interface ApiResponse {
-  success: boolean;
-  message: string;
-  data: StoreContentData;
-}
+// interface ApiResponse {
+//   success: boolean;
+//   message: string;
+//   data: StoreContentData;
+// }
 
 const defaultContent: StoreContentData = {
   heroTitle: "Discover Your Style",

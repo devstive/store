@@ -199,20 +199,20 @@ const mobileMoreLinks = [
 // PAGE TITLES
 // --------------------------------------------------
 
-const pageTitles: Record<string, string> = {
-  "/admin/dashboard": "Dashboard",
-  "/admin/products": "Products",
-  "/admin/categories": "Categories",
-  "/admin/inventory": "Inventory",
-  "/admin/orders": "Orders",
-  "/admin/customers": "Customers",
-  "/admin/returns": "Returns & Refunds",
-  "/admin/store-content": "Store Content",
-  "/admin/coupons": "Discounts & Coupons",
-  "/admin/analytics": "Analytics",
-  "/admin/reviews": "Reviews & Ratings",
-  "/admin/settings": "Settings",
-};
+// const pageTitles: Record<string, string> = {
+//   "/admin/dashboard": "Dashboard",
+//   "/admin/products": "Products",
+//   "/admin/categories": "Categories",
+//   "/admin/inventory": "Inventory",
+//   "/admin/orders": "Orders",
+//   "/admin/customers": "Customers",
+//   "/admin/returns": "Returns & Refunds",
+//   "/admin/store-content": "Store Content",
+//   "/admin/coupons": "Discounts & Coupons",
+//   "/admin/analytics": "Analytics",
+//   "/admin/reviews": "Reviews & Ratings",
+//   "/admin/settings": "Settings",
+// };
 
 // --------------------------------------------------
 // DESKTOP NAV ITEM
@@ -359,12 +359,12 @@ function AdminLayout() {
   >("error");
 
   // Current page
-  const currentPage =
-    pageTitles[location.pathname] ??
-    adminPages.find((page) =>
-      location.pathname.startsWith(`${page.path}/`)
-    )?.name ??
-    "Admin";
+  // const currentPage =
+  //   pageTitles[location.pathname] ??
+  //   adminPages.find((page) =>
+  //     location.pathname.startsWith(`${page.path}/`)
+  //   )?.name ??
+  //   "Admin";
 
   // Search
   const filteredPages = useMemo(() => {
