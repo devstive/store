@@ -542,7 +542,7 @@ useEffect(() => {
           <Link
             to="/admin/dashboard"
             className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3"
-            aria-label="KISZARA admin dashboard"
+            aria-label="KISZRA admin dashboard"
           >
             <div className="flex size-9 items-center justify-center rounded-xl bg-[#202020] text-white sm:size-10">
               <ShieldCheck size={21} strokeWidth={1.7} />
@@ -550,7 +550,7 @@ useEffect(() => {
 
             <div>
               <h1 className="text-base font-bold tracking-[0.08em] sm:text-lg sm:tracking-[0.12em]">
-                KISZARA
+                KISZRA
               </h1>
 
               <p className="hidden text-[9px] font-semibold uppercase tracking-[0.24em] text-[#A66D70] min-[361px]:block">
@@ -560,9 +560,9 @@ useEffect(() => {
           </Link>
 
           {/* WELCOME MESSAGE */}
-          <div className="hidden min-w-0 flex-1 pl-6 sm:block lg:pl-10">
+          <div className="hidden min-w-0 flex-1 pl-6 text-center sm:block lg:pl-10">
             <p className="text-[11px] font-medium text-[#85838A] dark:text-[#A3A3A3]">
-              WELCOME TO KISZARA ADMIN
+              WELCOME TO KISZRA ADMIN
             </p>
 
             <h2 className="mt-0.5 truncate text-sm font-semibold sm:text-base">
@@ -589,7 +589,7 @@ useEffect(() => {
               </button>
 
               {searchOpen && (
-                <div className="absolute right-0 top-12 z-[60] w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
+                <div className="fixed left-3 right-3 top-[124px] z-[60] w-auto max-w-none rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[19rem] sm:max-w-[calc(100vw-2rem)]">
                   <label
                     htmlFor="admin-page-search"
                     className="mb-2 block text-xs font-semibold text-[#6F6B70] dark:text-[#B5B5B5]"
@@ -670,7 +670,7 @@ useEffect(() => {
               </button>
 
               {notificationsOpen && (
-                <div className="absolute right-0 top-12 z-[60] w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626]">
+                <div className="fixed left-3 right-3 top-[124px] z-[60] w-auto max-w-none rounded-2xl border border-[#E8E3DE] bg-white p-4 shadow-xl dark:border-[#404040] dark:bg-[#262626] sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[20rem] sm:max-w-[calc(100vw-2rem)]">
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-semibold">
                       Notifications
@@ -849,7 +849,7 @@ useEffect(() => {
         {/* MOBILE WELCOME */}
         <div className="border-t border-[#E8E3DE] px-5 py-2 sm:hidden dark:border-[#383838]">
           <p className="text-[10px] font-medium text-[#85838A] dark:text-[#A3A3A3]">
-            WELCOME TO KISZARA ADMIN
+            WELCOME TO KISZRA ADMIN
           </p>
 
           <h2 className="text-sm font-semibold">
@@ -896,9 +896,9 @@ useEffect(() => {
 
         {/* MAIN CONTENT */}
         <main className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-6 sm:py-8 md:px-7 md:pb-8 lg:px-9 lg:py-9 xl:px-10">
-          <div className="mb-6 lg:hidden">
+          {/* <div className="mb-6 lg:hidden">
             <h2 className="text-lg font-semibold">{currentPage}</h2>
-          </div>
+          </div> */}
 
           <Outlet />
         </main>

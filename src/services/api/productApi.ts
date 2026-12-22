@@ -68,14 +68,17 @@ export const productApi = baseApi.injectEndpoints({
       ],
     }),
 
-    createProduct: builder.mutation<ProductResponse, ProductRequest>({
-      query: (body) => ({
-        url: "/products",
-        method: "POST",
-        body,
-      }),
-      invalidatesTags: ["Product", "Admin"],
-    }),
+    createProduct: builder.mutation<
+  ProductResponse,
+  ProductRequest | FormData
+>({
+  query: (body) => ({
+    url: "/products",
+    method: "POST",
+    body,
+  }),
+  invalidatesTags: ["Product", "Admin"],
+}),
 
     updateProduct: builder.mutation<
       ProductResponse,

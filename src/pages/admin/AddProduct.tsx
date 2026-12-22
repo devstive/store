@@ -8,7 +8,7 @@ import {
   Video,
   X,
   Play,
-  CheckCircle2,
+  // CheckCircle2,
 } from "lucide-react";
 
 import {
@@ -25,26 +25,7 @@ interface MediaFile {
   preview: string;
 }
 
-interface StoredProductMedia {
-  id: number;
-  productId: number;
-  productName: string;
-  sku: string;
-  images: {
-    name: string;
-    type: string;
-    blob: Blob;
-  }[];
-  video: {
-    name: string;
-    type: string;
-    blob: Blob;
-  } | null;
-  savedAt: string;
-}
 
-const DB_NAME = "kiszara-local-media";
-const STORE_NAME = "productMedia";
 
 const inputClass =
   "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-[#202020] outline-none focus:border-[#A66D70] dark:border-[#383838] dark:bg-[#202020] dark:text-white dark:[color-scheme:dark]";
@@ -55,50 +36,7 @@ const labelClass =
 const mutedClass =
   "text-sm text-gray-500 dark:text-[#A3A3A3]";
 
-const openMediaDB = (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
 
-    request.onupgradeneeded = () => {
-      const db = request.result;
-
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: "id" });
-      }
-    };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
-      reject(request.error ?? new Error("Unable to open media storage."));
-  });
-};
-
-const saveProductMedia = async (
-  record: StoredProductMedia,
-): Promise<void> => {
-  const db = await openMediaDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, "readwrite");
-
-    transaction.objectStore(STORE_NAME).put(record);
-
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-
-    transaction.onabort = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
-};
 
 const getErrorMessage = (error: unknown): string => {
   if (typeof error === "object" && error !== null && "data" in error) {
@@ -140,7 +78,6 @@ const AddProduct = () => {
   const [images, setImages] = useState<MediaFile[]>([]);
   const [video, setVideo] = useState<MediaFile | null>(null);
   const [error, setError] = useState("");
-  const [mediaSaved, setMediaSaved] = useState(false);
 
   const previewUrls = useRef(new Set<string>());
 
@@ -193,7 +130,6 @@ const AddProduct = () => {
     }));
 
     setImages((prev) => [...prev, ...newImages]);
-    setMediaSaved(false);
 
     event.target.value = "";
   };
@@ -226,23 +162,18 @@ const AddProduct = () => {
     });
 
     setError("");
-    setMediaSaved(false);
 
     event.target.value = "";
   };
 
   const removeImage = (id: string) => {
-    setImages((prev) => {
-      const selected = prev.find((image) => image.id === id);
-
-      if (selected) {
-        removePreview(selected.preview);
-      }
-
-      return prev.filter((image) => image.id !== id);
-    });
-
-    setMediaSaved(false);
+    const selected = images.find((image) => image.id === id);
+    
+    if (selected) {
+      removePreview(selected.preview);
+    }
+  
+    setImages((prev) => prev.filter((image) => image.id !== id));
   };
 
   const removeVideo = () => {
@@ -251,40 +182,14 @@ const AddProduct = () => {
     }
 
     setVideo(null);
-    setMediaSaved(false);
   };
 
-  const saveMediaLocally = async (productId: number) => {
-    if (images.length === 0 && !video) return;
-
-    const record: StoredProductMedia = {
-      id: productId,
-      productId,
-      productName: form.name.trim(),
-      sku: form.sku?.trim() || "",
-      images: images.map(({ file }) => ({
-        name: file.name,
-        type: file.type,
-        blob: file,
-      })),
-      video: video
-        ? {
-            name: video.file.name,
-            type: video.file.type,
-            blob: video.file,
-          }
-        : null,
-      savedAt: new Date().toISOString(),
-    };
-
-    await saveProductMedia(record);
-    setMediaSaved(true);
-  };
+  
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    setMediaSaved(false);
+  
 
     if (!form.name.trim()) {
       setError("Product name is required.");
@@ -297,43 +202,64 @@ const AddProduct = () => {
     }
 
     if (
-      form.salePrice !== null &&
-      form.salePrice !== undefined &&
-      form.salePrice > 0 &&
-      form.salePrice >= form.price
+  form.salePrice != null &&
+  (form.salePrice <= 0 || form.salePrice >= form.price)
     ) {
       setError("Sale price must be lower than the regular price.");
       return;
     }
 
+    if (images.length === 0) {
+      setError("Please select at least one product image.");
+      return;
+}
+
     try {
-      const response = await createProduct({
-        ...form,
-        name: form.name.trim(),
-        sku: form.sku?.trim() || undefined,
-        description: form.description?.trim() || undefined,
-        salePrice: form.salePrice || null,
-      }).unwrap();
+      const formData = new FormData();
 
-      const product = response.data;
+formData.append("name", form.name.trim());
 
-      if (images.length > 0 || video) {
-        try {
-          await saveMediaLocally(product.id);
 
-          window.alert(
-            "Product created successfully. Images and video saved in this browser.",
-          );
-        } catch {
-          window.alert(
-            "Product created successfully, but media could not be saved locally. Please try again.",
-          );
-        }
-      } else {
-        window.alert("Product created successfully.");
-      }
+if (form.description?.trim()) {
+  formData.append("description", form.description.trim());
+}
 
-      navigate("/admin/products");
+formData.append("price", String(form.price));
+
+if (form.salePrice != null) {
+  formData.append("salePrice", String(form.salePrice));
+}
+
+if (form.categoryId != null) {
+  formData.append("categoryId", String(form.categoryId));
+}
+
+if (form.brandId != null) {
+  formData.append("brandId", String(form.brandId));
+}
+
+if (form.sku?.trim()) {
+  formData.append("sku", form.sku.trim());
+}
+
+formData.append("status", form.status);
+formData.append("isFeatured", String(form.isFeatured));
+
+images.forEach((image) => {
+  formData.append("images", image.file);
+});
+
+if (video) {
+  formData.append("video", video.file);
+}
+
+await createProduct(formData).unwrap();
+
+navigate("/admin/products");
+
+      
+
+     
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -449,9 +375,7 @@ const AddProduct = () => {
               Product Images & Video
             </h2>
             <p className={`mt-1 ${mutedClass}`}>
-              Upload product images and video. Media is stored locally in this
-              browser because the current backend API does not support media
-              uploads.
+              Select product images and video for your product.
             </p>
           </div>
 
@@ -567,12 +491,7 @@ const AddProduct = () => {
             )}
           </div>
 
-          {mediaSaved && (
-            <div className="flex items-center gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300">
-              <CheckCircle2 size={18} />
-              Media saved successfully in this browser.
-            </div>
-          )}
+         
         </section>
 
         <section className="grid gap-5 rounded-2xl border border-gray-200 bg-white p-6 dark:border-[#383838] dark:bg-[#262626] md:grid-cols-2">
