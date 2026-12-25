@@ -47,7 +47,7 @@ interface StoredProductMedia {
   savedAt: string;
 }
 
-const DB_NAME = "kiszara-local-media";
+const DB_NAME = "kiszra-local-media";
 const STORE_NAME = "productMedia";
 
 const inputClass =

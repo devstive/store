@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { useRegisterMutation } from "../../services/api/authApi";
 
@@ -21,13 +22,11 @@ function SignupPage() {
   );
 
   const [showPassword, setShowPassword] = useState(false);
-//   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-//   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [errors, setErrors] = useState({
     fullName: "",
@@ -41,6 +40,7 @@ function SignupPage() {
   const [successMessage, setSuccessMessage] = useState("");
 
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const [register, { isLoading }] = useRegisterMutation();
 
@@ -50,6 +50,30 @@ function SignupPage() {
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const passwordRegex = /^.{8,}$/;
+
+  const entryVariants = {
+    hidden: {
+      opacity: 0,
+      y: 24,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.65,
+        ease: [0.22, 1, 0.36, 1] as const,
+      },
+    },
+  };
+
+  const staggerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.12,
+      },
+    },
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,12 +101,6 @@ function SignupPage() {
     } else if (!passwordRegex.test(password)) {
       newErrors.password = "Password must be at least 8 characters.";
     }
-
-    // if (!confirmPassword) {
-    //   newErrors.confirmPassword = "Please confirm your password.";
-    // } else if (password !== confirmPassword) {
-    //   newErrors.confirmPassword = "Passwords do not match.";
-    // }
 
     setErrors(newErrors);
     setServerError("");
@@ -121,45 +139,73 @@ function SignupPage() {
 
   return (
     <main
-      className={`flex min-h-screen items-center justify-center px-4 py-6 transition-colors duration-300 sm:px-6 lg:px-10 ${
+      className={`relative flex min-h-screen min-h-[100svh] items-center justify-center px-3 py-3 transition-colors duration-300 sm:px-6 sm:py-6 lg:px-10 ${
         isDark
-          ? "bg-[#171717] text-white"
+          ? "bg-[#202020] text-white"
           : "bg-[#FAF8F5] text-[#202020]"
       }`}
     >
-      <div className="grid w-full max-w-[1440px] overflow-hidden lg:grid-cols-[1.1fr_0.9fr]">
+      {/* THEME TOGGLE */}
+
+      <div className="fixed right-4 top-4 z-50 lg:absolute lg:right-8 lg:top-8 xl:right-12 xl:top-12">
+        <button
+          type="button"
+          onClick={() => setIsDark((prev) => !prev)}
+          aria-label={
+            isDark ? "Switch to light mode" : "Switch to dark mode"
+          }
+          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 hover:border-[#A66D70] hover:bg-[#A66D70] hover:text-white sm:h-11 sm:w-11 ${
+            isDark
+              ? "border-[#3A3A3A] bg-[#202020] text-white"
+              : "border-[#E8E3DE] bg-[#FAF8F5] text-[#202020]"
+          }`}
+        >
+          <motion.span
+            key={isDark ? "sun" : "moon"}
+            initial={
+              shouldReduceMotion
+                ? false
+                : { rotate: -90, opacity: 0 }
+            }
+            animate={{ rotate: 0, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            {isDark ? <Sun size={19} /> : <Moon size={19} />}
+          </motion.span>
+        </button>
+      </div>
+
+      <div className="mx-auto grid w-full max-w-[1440px] overflow-hidden transition-colors duration-300 lg:grid-cols-[1.1fr_0.9fr]">
 
         {/* LEFT SIDE - BRANDING */}
 
-        <section className="relative flex min-h-[650px] flex-col justify-between overflow-hidden px-7 py-8 sm:px-10 sm:py-10 lg:min-h-[850px] lg:px-14 lg:py-40 xl:px-16">
-
-          <div className="absolute right-7 top-7 sm:right-10 sm:top-10 lg:right-12 lg:top-12">
-            <button
-              type="button"
-              onClick={() => setIsDark((prev) => !prev)}
-              aria-label={
-                isDark ? "Switch to light mode" : "Switch to dark mode"
-              }
-              className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 ${
-                isDark
-                  ? "border-[#3A3A3A] bg-[#171717] text-white hover:bg-[#A66D70]"
-                  : "border-[#E8E3DE] bg-[#FAF8F5] text-[#202020] hover:bg-[#A66D70] hover:text-white"
-              }`}
+        <motion.section
+          initial={shouldReduceMotion ? false : "hidden"}
+          animate="visible"
+          variants={entryVariants}
+          className="relative hidden min-h-[850px] flex-col justify-between overflow-hidden px-10 py-40 lg:flex lg:px-14 xl:px-16"
+        >
+          <motion.div
+            variants={staggerVariants}
+            initial={shouldReduceMotion ? false : "hidden"}
+            animate="visible"
+            className="relative z-10 my-12 max-w-xl"
+          >
+            <motion.div
+              variants={entryVariants}
+              className="mb-7 flex items-center gap-3"
             >
-              {isDark ? <Sun size={19} /> : <Moon size={19} />}
-            </button>
-          </div>
-
-          <div className="relative z-10 my-8 max-w-xl lg:my-12">
-            <div className="mb-7 flex items-center gap-3">
               <span className="h-px w-10 bg-[#A66D70]" />
 
-              <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#A66D70] sm:text-xs">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#A66D70]">
                 Begin Your Journey
               </p>
-            </div>
+            </motion.div>
 
-            <h1 className="font-serif text-5xl font-medium leading-[1.12] tracking-tight sm:text-6xl xl:text-7xl">
+            <motion.h1
+              variants={entryVariants}
+              className="font-serif text-6xl font-medium leading-[1.12] tracking-tight xl:text-7xl"
+            >
               Style begins
               <br />
               with you.
@@ -167,67 +213,74 @@ function SignupPage() {
               <span className="italic text-[#A66D70]">
                 Make it yours.
               </span>
-            </h1>
+            </motion.h1>
 
-            <p
+            <motion.p
+              variants={entryVariants}
               className={`mt-7 max-w-sm text-sm leading-8 ${
                 isDark ? "text-[#B5B5B5]" : "text-[#85838A]"
               }`}
             >
               Discover timeless fashion, effortless elegance and
               collections designed to make every moment yours.
-            </p>
-          </div>
-        </section>
+            </motion.p>
+          </motion.div>
+        </motion.section>
 
         {/* RIGHT SIDE - SIGNUP FORM */}
 
-        <section className="relative flex min-h-[800px] items-center justify-center px-7 py-16 sm:px-10 lg:min-h-[850px] lg:px-14 lg:py-16 xl:px-16">
-
-          <div className="w-full max-w-lg">
-
+        <section className="relative col-span-full flex min-h-[calc(100svh-24px)] items-center justify-center px-3 py-14 sm:px-10 sm:py-12 lg:col-span-1 lg:min-h-[850px] lg:px-8 lg:py-16 xl:px-14">
+          <motion.div
+            initial={shouldReduceMotion ? false : "hidden"}
+            animate="visible"
+            variants={staggerVariants}
+            className="w-full max-w-lg"
+          >
             {/* HEADING */}
 
-            <div className="mb-9">
-              <div className="mb-6 flex items-center gap-3">
+            <motion.div
+              variants={entryVariants}
+              className="mb-6 sm:mb-9"
+            >
+              <div className="mb-3 flex items-center gap-3 sm:mb-6">
                 <Sparkles size={17} className="text-[#A66D70]" />
 
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#A66D70] sm:text-xs">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A66D70] sm:text-xs sm:tracking-[0.3em]">
                   Create Your Account
                 </p>
               </div>
 
-              <h2 className="font-serif text-4xl font-medium tracking-tight sm:text-5xl">
+              <h2 className="font-serif text-3xl font-medium tracking-tight sm:text-5xl">
                 Join the{" "}
                 <span className="italic text-[#A66D70]">
-                  KISZARA.
+                  KISZRA.
                 </span>
               </h2>
 
               <p
-                className={`mt-5 text-sm leading-7 ${
+                className={`mt-3 text-xs leading-6 sm:mt-5 sm:text-sm sm:leading-7 ${
                   isDark ? "text-[#B5B5B5]" : "text-[#85838A]"
                 }`}
               >
                 Create your account and discover a world of
                 effortless elegance.
               </p>
-            </div>
+            </motion.div>
 
             {/* SIGNUP FORM */}
 
-            <form
+            <motion.form
               onSubmit={handleSubmit}
               noValidate
-              className="flex flex-col gap-5"
+              variants={staggerVariants}
+              className="flex flex-col gap-4 sm:gap-5"
             >
-
               {/* FULL NAME */}
 
-              <div>
+              <motion.div variants={entryVariants}>
                 <label
                   htmlFor="fullName"
-                  className="mb-2 block text-xs font-semibold"
+                  className="mb-2 block text-xs font-semibold sm:mb-3"
                 >
                   Full Name
                 </label>
@@ -241,12 +294,13 @@ function SignupPage() {
 
                   <input
                     id="fullName"
+                    name="fullName"
                     type="text"
                     placeholder="Enter your full name"
                     autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className={`w-full border py-3.5 pl-12 pr-4 text-sm outline-none transition-all ${
+                    className={`h-11 w-full border pl-12 pr-4 text-sm outline-none transition-all duration-300 sm:h-auto sm:py-3.5 ${
                       isDark
                         ? "bg-[#171717] text-white placeholder:text-[#85838A]"
                         : "bg-[#FAF8F5] text-[#202020] placeholder:text-[#A5A1A0]"
@@ -265,14 +319,14 @@ function SignupPage() {
                     {errors.fullName}
                   </p>
                 )}
-              </div>
+              </motion.div>
 
               {/* EMAIL */}
 
-              <div>
+              <motion.div variants={entryVariants}>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-xs font-semibold"
+                  className="mb-2 block text-xs font-semibold sm:mb-3"
                 >
                   Email Address
                 </label>
@@ -286,12 +340,13 @@ function SignupPage() {
 
                   <input
                     id="email"
+                    name="email"
                     type="email"
                     placeholder="Enter your email"
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={`w-full border py-3.5 pl-12 pr-4 text-sm outline-none transition-all ${
+                    className={`h-11 w-full border pl-12 pr-4 text-sm outline-none transition-all duration-300 sm:h-auto sm:py-3.5 ${
                       isDark
                         ? "bg-[#171717] text-white placeholder:text-[#85838A]"
                         : "bg-[#FAF8F5] text-[#202020] placeholder:text-[#A5A1A0]"
@@ -310,14 +365,14 @@ function SignupPage() {
                     {errors.email}
                   </p>
                 )}
-              </div>
+              </motion.div>
 
               {/* PHONE */}
 
-              <div>
+              <motion.div variants={entryVariants}>
                 <label
                   htmlFor="phone"
-                  className="mb-2 block text-xs font-semibold"
+                  className="mb-2 block text-xs font-semibold sm:mb-3"
                 >
                   Phone Number{" "}
                   <span className="font-normal text-[#85838A]">
@@ -334,26 +389,27 @@ function SignupPage() {
 
                   <input
                     id="phone"
+                    name="phone"
                     type="tel"
                     placeholder="Enter your phone number"
                     autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className={`w-full border py-3.5 pl-12 pr-4 text-sm outline-none transition-all ${
+                    className={`h-11 w-full border pl-12 pr-4 text-sm outline-none transition-all duration-300 sm:h-auto sm:py-3.5 ${
                       isDark
                         ? "border-[#3A3A3A] bg-[#171717] text-white placeholder:text-[#85838A]"
                         : "border-[#E8E3DE] bg-[#FAF8F5] text-[#202020] placeholder:text-[#A5A1A0]"
                     } focus:border-[#A66D70]`}
                   />
                 </div>
-              </div>
+              </motion.div>
 
               {/* PASSWORD */}
 
-              <div>
+              <motion.div variants={entryVariants}>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-xs font-semibold"
+                  className="mb-2 block text-xs font-semibold sm:mb-3"
                 >
                   Password
                 </label>
@@ -367,12 +423,13 @@ function SignupPage() {
 
                   <input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Create your password"
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`w-full border py-3.5 pl-12 pr-12 text-sm outline-none transition-all ${
+                    className={`h-11 w-full border pl-12 pr-12 text-sm outline-none transition-all duration-300 sm:h-auto sm:py-3.5 ${
                       isDark
                         ? "bg-[#171717] text-white placeholder:text-[#85838A]"
                         : "bg-[#FAF8F5] text-[#202020] placeholder:text-[#A5A1A0]"
@@ -391,9 +448,13 @@ function SignupPage() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#85838A] hover:text-[#A66D70]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#85838A] transition-colors hover:text-[#A66D70]"
                   >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {showPassword ? (
+                      <EyeOff size={19} />
+                    ) : (
+                      <Eye size={19} />
+                    )}
                   </button>
                 </div>
 
@@ -402,95 +463,44 @@ function SignupPage() {
                     {errors.password}
                   </p>
                 )}
-              </div>
-
-              {/* CONFIRM PASSWORD */}
-
-              {/* <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="mb-2 block text-xs font-semibold"
-                >
-                  Confirm Password
-                </label>
-
-                <div className="relative">
-                  <LockKeyhole
-                    size={18}
-                    strokeWidth={1.5}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A5A1A0]"
-                  />
-
-                  <input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Confirm your password"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`w-full border py-3.5 pl-12 pr-12 text-sm outline-none transition-all ${
-                      isDark
-                        ? "bg-[#171717] text-white placeholder:text-[#85838A]"
-                        : "bg-[#FAF8F5] text-[#202020] placeholder:text-[#A5A1A0]"
-                    } ${
-                      errors.confirmPassword
-                        ? "border-red-500"
-                        : isDark
-                          ? "border-[#3A3A3A]"
-                          : "border-[#E8E3DE]"
-                    } focus:border-[#A66D70]`}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setShowConfirmPassword((prev) => !prev)
-                    }
-                    aria-label={
-                      showConfirmPassword
-                        ? "Hide password"
-                        : "Show password"
-                    }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#85838A] hover:text-[#A66D70]"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={19} />
-                    ) : (
-                      <Eye size={19} />
-                    )}
-                  </button>
-                </div>
-
-                {errors.confirmPassword && (
-                  <p className="mt-2 text-xs text-red-500">
-                    {errors.confirmPassword}
-                  </p>
-                )}
-              </div> */}
+              </motion.div>
 
               {/* API MESSAGES */}
 
               {serverError && (
-                <p className="text-center text-sm text-red-500">
+                <motion.p
+                  variants={entryVariants}
+                  className="text-center text-xs text-red-500 sm:text-sm"
+                >
                   {serverError}
-                </p>
+                </motion.p>
               )}
 
               {successMessage && (
-                <p className="text-center text-sm text-green-600">
+                <motion.p
+                  variants={entryVariants}
+                  className="text-center text-xs text-green-600 sm:text-sm"
+                >
                   {successMessage}
-                </p>
+                </motion.p>
               )}
 
               {/* SIGNUP BUTTON */}
 
-              <button
+              <motion.button
                 type="submit"
-                disabled={isLoading}
-                className={`group flex min-h-14 w-full items-center justify-center gap-3 px-5 py-4 text-xs font-semibold uppercase tracking-[0.15em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60 ${
+                disabled={isLoading || !!successMessage}
+                variants={entryVariants}
+                whileHover={
+                  shouldReduceMotion ? undefined : { scale: 1.01 }
+                }
+                whileTap={
+                  shouldReduceMotion ? undefined : { scale: 0.98 }
+                }
+                className={`group flex min-h-12 w-full items-center justify-center gap-3 px-5 py-3 text-xs font-semibold uppercase tracking-[0.15em] transition-all duration-300 hover:!bg-[#A66D70] hover:!text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A66D70] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-14 sm:py-4 ${
                   isDark
-                    ? "bg-[#FAF8F5] text-[#202020] hover:bg-[#A66D70] hover:text-white"
-                    : "bg-[#202020] text-white hover:bg-[#A66D70]"
+                    ? "bg-[#FAF8F5] text-[#202020]"
+                    : "bg-[#202020] text-white"
                 }`}
               >
                 {isLoading ? "Creating Account..." : "Create Account"}
@@ -499,18 +509,19 @@ function SignupPage() {
                   size={17}
                   className="transition-transform duration-300 group-hover:translate-x-1"
                 />
-              </button>
-            </form>
+              </motion.button>
+            </motion.form>
 
             {/* LOGIN LINK */}
 
-            <div
-              className={`mt-8 border-t pt-7 text-center ${
+            <motion.div
+              variants={entryVariants}
+              className={`mt-6 border-t pt-5 text-center sm:mt-8 sm:pt-7 ${
                 isDark ? "border-[#3A3A3A]" : "border-[#E8E3DE]"
               }`}
             >
               <p
-                className={`text-sm ${
+                className={`text-xs sm:text-sm ${
                   isDark ? "text-[#B5B5B5]" : "text-[#85838A]"
                 }`}
               >
@@ -519,21 +530,24 @@ function SignupPage() {
 
               <Link
                 to="/login"
-                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#A66D70] hover:underline"
+                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#A66D70] transition-colors hover:underline"
               >
                 Login to Your Account
                 <ArrowRight size={15} />
               </Link>
-            </div>
+            </motion.div>
 
-            <p
-              className={`mt-8 text-center text-[10px] uppercase tracking-[0.2em] ${
+            {/* FOOTER */}
+
+            <motion.p
+              variants={entryVariants}
+              className={`mt-5 text-center text-[9px] uppercase tracking-[0.15em] sm:mt-8 sm:text-[10px] sm:tracking-[0.2em] ${
                 isDark ? "text-[#85838A]" : "text-[#A5A1A0]"
               }`}
             >
-              Welcome to KISZARA — Discover your style.
-            </p>
-          </div>
+              Welcome to KISZRA — Discover your style.
+            </motion.p>
+          </motion.div>
         </section>
       </div>
     </main>

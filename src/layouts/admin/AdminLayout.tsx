@@ -341,7 +341,7 @@ function AdminLayout() {
   const profileRef = useRef<HTMLDivElement>(null);
 
   const [isDark, setIsDark] = useState(
-    () => localStorage.getItem("kiszara-theme") === "dark"
+    () => localStorage.getItem("kiszra-theme") === "dark"
   );
 
   // Profile form states
@@ -384,7 +384,7 @@ function AdminLayout() {
 
   // Theme
 useEffect(() => {
-  localStorage.setItem("kiszara-theme", isDark ? "dark" : "light");
+  localStorage.setItem("kiszra-theme", isDark ? "dark" : "light");
 
   document.documentElement.classList.toggle("dark", isDark);
 

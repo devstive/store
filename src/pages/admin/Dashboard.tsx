@@ -444,7 +444,7 @@ function AdminDashboard() {
   });
 
   const loadDashboard = useCallback(async () => {
-    // const token = localStorage.getItem("kiszara-token");
+    // const token = localStorage.getItem("kiszra-token");
 
     // if (!token) {
     //   throw new Error(
@@ -945,7 +945,7 @@ const recentProducts = useMemo(
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A66D70]">
-            KISZARA / Overview
+            KISZRA / Overview
           </p>
 
           <h1 className="text-2xl font-semibold tracking-tight text-[#202020] dark:text-white sm:text-3xl">
@@ -1673,7 +1673,7 @@ const recentProducts = useMemo(
       {/* FOOTER */}
       <section className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E3DE] pt-5 dark:border-[#383838]">
         <p className="text-xs text-[#85838A] dark:text-[#A3A3A3]">
-          KISZARA Admin Dashboard
+          KISZRA Admin Dashboard
         </p>
 
         <p className="text-xs text-[#85838A] dark:text-[#A3A3A3]">

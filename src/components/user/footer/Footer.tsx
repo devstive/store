@@ -25,10 +25,10 @@ function Footer() {
         <div>
           <Link
             to="/"
-            aria-label="KISZARA Home"
+            aria-label="KISZRA Home"
             className="inline-block text-2xl font-bold tracking-wider transition-colors hover:text-[#A66D70]"
           >
-            KISZARA
+            KISZRA
           </Link>
 
           <p className="mt-3 max-w-xs text-sm leading-6 text-[#C7C2BE]">
@@ -107,7 +107,7 @@ function Footer() {
       <div className="border-t border-white/15">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-5 py-4 text-center sm:px-8 md:flex-row md:text-left">
           <p className="text-xs text-[#C7C2BE]">
-            © {new Date().getFullYear()} KISZARA. All rights reserved.
+            © {new Date().getFullYear()} KISZRA. All rights reserved.
           </p>
 
           <Link

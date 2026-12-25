@@ -23,22 +23,22 @@ const sectionClass =
 
 export default function Settings() {
   const [notifications, setNotifications] = useState(
-    () => localStorage.getItem("kiszara-admin-notifications") !== "false",
+    () => localStorage.getItem("kiszra-admin-notifications") !== "false",
   );
 
   const [emailAlerts, setEmailAlerts] = useState(
-    () => localStorage.getItem("kiszara-email-alerts") !== "false",
+    () => localStorage.getItem("kiszra-email-alerts") !== "false",
   );
 
   const [saved, setSaved] = useState(false);
 
   const [isDark, setIsDark] = useState(
-    () => localStorage.getItem("kiszara-theme") === "dark",
+    () => localStorage.getItem("kiszra-theme") === "dark",
   );
 
   useEffect(() => {
     const updateTheme = () => {
-      setIsDark(localStorage.getItem("kiszara-theme") === "dark");
+      setIsDark(localStorage.getItem("kiszra-theme") === "dark");
     };
 
     const observer = new MutationObserver(updateTheme);
@@ -57,8 +57,8 @@ export default function Settings() {
   }, []);
 
   const handleSave = () => {
-    localStorage.setItem("kiszara-admin-notifications", String(notifications));
-    localStorage.setItem("kiszara-email-alerts", String(emailAlerts));
+    localStorage.setItem("kiszra-admin-notifications", String(notifications));
+    localStorage.setItem("kiszra-email-alerts", String(emailAlerts));
 
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
@@ -106,7 +106,7 @@ export default function Settings() {
         <OverviewCard
           icon={<Store size={20} />}
           label="Store"
-          value="KISZARA"
+          value="KISZRA"
           description="Store configuration"
         />
 
@@ -163,7 +163,7 @@ export default function Settings() {
         <div className="grid gap-5 md:grid-cols-2">
           <InputField
             label="Store Name"
-            value="KISZARA"
+            value="KISZRA"
             icon={<Store size={17} />}
           />
 

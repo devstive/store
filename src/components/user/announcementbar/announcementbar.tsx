@@ -23,7 +23,7 @@ function AnnouncementBar() {
   return (
     <div
       className="overflow-hidden bg-[#202020] py-3 text-[#FAF8F5]"
-      aria-label="KISZARA  announcements"
+      aria-label="KISZRA  announcements"
     >
        <div className="mx-auto w-[90%] overflow-hidden sm:w-[80%] lg:w-[70%]">  {/* ye 30% padding ke liye hai  */}
 

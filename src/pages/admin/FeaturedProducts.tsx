@@ -93,7 +93,7 @@ function FeaturedProducts() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A66D70]">
-            KISZARA / Product Management
+            KISZRA / Product Management
           </p>
 
           <h1 className="text-2xl font-semibold text-[#202020] dark:text-white sm:text-3xl">

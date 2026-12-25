@@ -21,15 +21,46 @@
             <div className="mx-auto flex w-full items-center justify-between px-6 py-5">
 
             {/* Logo */}
-            <div>
-                <Link
-                to="/"
-                aria-label="KISZARA - Home"
-                className="inline-block text-3xl font-bold leading-relaxed text-[#202020] transition-colors hover:text-[#A66D70]"
-                >
-                KISZRA
-                </Link>
-            </div>
+<div>
+  <Link
+    to="/"
+    aria-label="KISZRA - Home"
+    className="inline-flex text-3xl font-bold leading-relaxed"
+  >
+    {"KISZRA".split("").map((letter, index) => (
+      <span
+        key={index}
+        className="inline-block animate-[logoBounce_1.4s_ease-in-out_infinite] text-[#202020]"
+        style={{
+          animationDelay: `${index * 0.13}s`,
+        }}
+      >
+        {letter}
+      </span>
+    ))}
+  </Link>
+
+  <style>
+    {`
+      @keyframes logoBounce {
+        0%, 100% {
+          transform: translateY(0) scale(1);
+          color: #A66D70;
+        }
+
+        35% {
+          transform: translateY(-12px) scale(1.12);
+          color: #202020;
+        }
+
+        65% {
+          transform: translateY(0) scale(0.96);
+          color: #A66D70;
+        }
+      }
+    `}
+  </style>
+</div>
 
             {/* Navigation */}
             <nav aria-label="Main navigation">
@@ -182,7 +213,7 @@
                 onClick={() => setIsSearchOpen(false)}
                 className="text-2xl font-bold tracking-[-0.06em] text-[#202020]"
                 >
-                KISZARA
+                KISZRA
                 </Link>
 
                 <button
@@ -202,7 +233,7 @@
                 <div className="mb-10 text-center">
 
                 <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-[#A66D70]">
-                    Discover KISZARA
+                    Discover KISZRA
                 </p>
 
                 <h2

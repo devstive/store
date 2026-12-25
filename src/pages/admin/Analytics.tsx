@@ -141,7 +141,7 @@ function Analytics() {
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#A66D70]">
-            KISZARA / Reports
+            KISZRA / Reports
           </p>
           <h1 className="text-2xl font-semibold text-[#202020] dark:text-white sm:text-3xl">
             Analytics
@@ -338,7 +338,7 @@ function Analytics() {
 
       <section className="flex items-center justify-between border-t border-[#E8E3DE] pt-5 dark:border-[#383838]">
         <p className="text-xs text-[#85838A]">
-          KISZARA Analytics
+          KISZRA Analytics
         </p>
         <p className="text-xs text-[#85838A]">
           Based on available backend data

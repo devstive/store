@@ -76,7 +76,7 @@ function Newsletter() {
       )}
 
       <p className="mt-4 text-xs leading-6 text-[#85838A]">
-        By subscribing, you agree to receive updates from KISZARA.
+        By subscribing, you agree to receive updates from KISZRA.
       </p>
     </>
   );

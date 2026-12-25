@@ -7,7 +7,7 @@
 //     baseUrl: import.meta.env.VITE_API_BASE_URL,
 
 //     prepareHeaders: (headers) => {
-//   const token = localStorage.getItem("kiszara-token");
+//   const token = localStorage.getItem("kiszra-token");
 
 //   if (token) {
 //     headers.set("Authorization", `Bearer ${token}`);
@@ -59,7 +59,7 @@ export const baseApi = createApi({
     baseUrl: import.meta.env.VITE_API_BASE_URL,
 
     prepareHeaders: (headers) => {
-      const token = sessionStorage.getItem("kiszara-token");
+      const token = sessionStorage.getItem("kiszra-token");
 
       if (token) {
         headers.set("Authorization", `Bearer ${token}`);

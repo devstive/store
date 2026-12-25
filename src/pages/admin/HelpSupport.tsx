@@ -49,7 +49,7 @@ export default function HelpSupport() {
           Help & Support
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          Find answers and get assistance with your KISZARA admin panel.
+          Find answers and get assistance with your KISZRA admin panel.
         </p>
       </div>
 

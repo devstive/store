@@ -3,20 +3,20 @@
 
 // const getStoredUser = (): AuthUser | null => {
 //   try {
-//     const user = localStorage.getItem("kiszara-user");
+//     const user = localStorage.getItem("kiszra-user");
 //     return user ? JSON.parse(user) as AuthUser : null;
 //   } catch {
-//     localStorage.removeItem("kiszara-user");
+//     localStorage.removeItem("kiszra-user");
 //     return null;
 //   }
 // };
 
 // const initialState: AuthState = {
 //   user: getStoredUser(),
-//   token: localStorage.getItem("kiszara-token"),
+//   token: localStorage.getItem("kiszra-token"),
 //   isAuthenticated: Boolean(
-//     localStorage.getItem("kiszara-token") &&
-//     localStorage.getItem("kiszara-user"),
+//     localStorage.getItem("kiszra-token") &&
+//     localStorage.getItem("kiszra-user"),
 //   ),
 // };
 
@@ -33,9 +33,9 @@
 //       state.token = action.payload.token;
 //       state.isAuthenticated = true;
 
-//       localStorage.setItem("kiszara-token", action.payload.token);
+//       localStorage.setItem("kiszra-token", action.payload.token);
 //       localStorage.setItem(
-//         "kiszara-user",
+//         "kiszra-user",
 //         JSON.stringify(action.payload.user),
 //       );
 //     },
@@ -45,8 +45,8 @@
 //       state.token = null;
 //       state.isAuthenticated = false;
 
-//       localStorage.removeItem("kiszara-token");
-//       localStorage.removeItem("kiszara-user");
+//       localStorage.removeItem("kiszra-token");
+//       localStorage.removeItem("kiszra-user");
 //     },
 //   },
 // });
@@ -62,20 +62,20 @@ import type { AuthState, AuthUser } from "../../types/auth.types";
 
 const getStoredUser = (): AuthUser | null => {
   try {
-    const user = sessionStorage.getItem("kiszara-user");
+    const user = sessionStorage.getItem("kiszra-user");
     return user ? (JSON.parse(user) as AuthUser) : null;
   } catch {
-    sessionStorage.removeItem("kiszara-user");
+    sessionStorage.removeItem("kiszra-user");
     return null;
   }
 };
 
 const initialState: AuthState = {
   user: getStoredUser(),
-  token: sessionStorage.getItem("kiszara-token"),
+  token: sessionStorage.getItem("kiszra-token"),
   isAuthenticated: Boolean(
-    sessionStorage.getItem("kiszara-token") &&
-    sessionStorage.getItem("kiszara-user"),
+    sessionStorage.getItem("kiszra-token") &&
+    sessionStorage.getItem("kiszra-user"),
   ),
 };
 
@@ -92,9 +92,9 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.isAuthenticated = true;
 
-      sessionStorage.setItem("kiszara-token", action.payload.token);
+      sessionStorage.setItem("kiszra-token", action.payload.token);
       sessionStorage.setItem(
-        "kiszara-user",
+        "kiszra-user",
         JSON.stringify(action.payload.user),
       );
     },
@@ -104,8 +104,8 @@ const authSlice = createSlice({
       state.token = null;
       state.isAuthenticated = false;
 
-      sessionStorage.removeItem("kiszara-token");
-      sessionStorage.removeItem("kiszara-user");
+      sessionStorage.removeItem("kiszra-token");
+      sessionStorage.removeItem("kiszra-user");
     },
   },
 });

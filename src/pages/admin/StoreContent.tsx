@@ -46,7 +46,7 @@ const sectionClass =
   "rounded-xl border border-gray-200 bg-white p-6 dark:border-[#383838] dark:bg-[#171717]";
 
 const getToken = () => {
-  return sessionStorage.getItem("kiszara-token");
+  return sessionStorage.getItem("kiszra-token");
 };
 
 const getErrorMessage = (data: unknown): string => {
