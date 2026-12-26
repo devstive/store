@@ -70,7 +70,7 @@ export const productApi = baseApi.injectEndpoints({
 
     createProduct: builder.mutation<
   ProductResponse,
-  ProductRequest | FormData
+  ProductRequest
 >({
   query: (body) => ({
     url: "/products",
@@ -79,6 +79,30 @@ export const productApi = baseApi.injectEndpoints({
   }),
   invalidatesTags: ["Product", "Admin"],
 }),
+
+    uploadProductImages: builder.mutation<
+      { success: boolean; message: string },
+      { id: number; files: File[] }
+    >({
+      query: ({ id, files }) => {
+        const body = new FormData();
+        files.forEach((file) => body.append("images", file));
+        return { url: `/products/${id}/images`, method: "POST", body };
+      },
+      invalidatesTags: ["Product"],
+    }),
+
+    uploadProductVideo: builder.mutation<
+      { success: boolean; message: string },
+      { id: number; file: File }
+    >({
+      query: ({ id, file }) => {
+        const body = new FormData();
+        body.append("video", file);
+        return { url: `/products/${id}/videos`, method: "POST", body };
+      },
+      invalidatesTags: ["Product"],
+    }),
 
     updateProduct: builder.mutation<
       ProductResponse,
@@ -120,6 +144,8 @@ export const {
   useGetProductByIdQuery,
   useCreateProductMutation,
   useUpdateProductMutation,
+  useUploadProductImagesMutation,
+  useUploadProductVideoMutation,
   useDeleteProductMutation,
   useGetProductCategoriesQuery,
   useGetProductBrandsQuery,

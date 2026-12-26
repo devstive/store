@@ -561,9 +561,9 @@ useEffect(() => {
 
           {/* WELCOME MESSAGE */}
           <div className="hidden min-w-0 flex-1 pl-6 text-center sm:block lg:pl-10">
-            <p className="text-[11px] font-medium text-[#85838A] dark:text-[#A3A3A3]">
+            {/* <p className="text-[11px] font-medium text-[#85838A] dark:text-[#A3A3A3]">
               WELCOME TO KISZRA ADMIN
-            </p>
+            </p> */}
 
             <h2 className="mt-0.5 truncate text-sm font-semibold sm:text-base">
               Welcome back, Super Admin

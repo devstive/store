@@ -13,6 +13,9 @@ import {
 
 import {
   useCreateProductMutation,
+  useUpdateProductMutation,
+  useUploadProductImagesMutation,
+  useUploadProductVideoMutation,
   useGetProductCategoriesQuery,
   useGetProductBrandsQuery,
 } from "../../services/api/productApi";
@@ -58,7 +61,18 @@ const getErrorMessage = (error: unknown): string => {
 const AddProduct = () => {
   const navigate = useNavigate();
 
-  const [createProduct, { isLoading }] = useCreateProductMutation();
+  const [createProduct, { isLoading: isCreating }] = useCreateProductMutation();
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
+  const [uploadImages, { isLoading: isUploadingImages }] =
+    useUploadProductImagesMutation();
+  const [uploadVideo, { isLoading: isUploadingVideo }] =
+    useUploadProductVideoMutation();
+  const isLoading =
+    isCreating || isUpdating || isUploadingImages || isUploadingVideo;
+
+  // Agar media upload fail ho to dobara Save par naya product na bane
+  const createdId = useRef<number | null>(null);
+  const imagesUploaded = useRef(false);
 
   const { data: categoriesData } = useGetProductCategoriesQuery();
   const { data: brandsData } = useGetProductBrandsQuery();
@@ -111,7 +125,7 @@ const AddProduct = () => {
 
     const validFiles = files.filter(
       (file) =>
-        file.type.startsWith("image/") &&
+        ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
         file.size <= 10 * 1024 * 1024,
     );
 
@@ -129,7 +143,11 @@ const AddProduct = () => {
       preview: createPreview(file),
     }));
 
-    setImages((prev) => [...prev, ...newImages]);
+    if (images.length + newImages.length > 5) {
+      setError("Maximum 5 images allowed.");
+    }
+
+    setImages((prev) => [...prev, ...newImages].slice(0, 5));
 
     event.target.value = "";
   };
@@ -139,14 +157,14 @@ const AddProduct = () => {
 
     if (!file) return;
 
-    if (!file.type.startsWith("video/")) {
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
       setError("Please select a valid video file.");
       event.target.value = "";
       return;
     }
 
-    if (file.size > 100 * 1024 * 1024) {
-      setError("Video size must not exceed 100 MB.");
+    if (file.size > 50 * 1024 * 1024) {
+      setError("Video size must not exceed 50 MB.");
       event.target.value = "";
       return;
     }
@@ -214,54 +232,43 @@ const AddProduct = () => {
       return;
 }
 
+    const body: ProductRequest = {
+      ...form,
+      name: form.name.trim(),
+      description: form.description?.trim() || undefined,
+      sku: form.sku?.trim() || undefined,
+    };
+
     try {
-      const formData = new FormData();
+      // Step 1: product ki details JSON mein
+      if (createdId.current === null) {
+        const response = await createProduct(body).unwrap();
+        createdId.current = response.data.id;
+      } else {
+        await updateProduct({ id: createdId.current, body }).unwrap();
+      }
 
-formData.append("name", form.name.trim());
+      const id = createdId.current;
 
+      // Step 2: images
+      if (!imagesUploaded.current) {
+        await uploadImages({ id, files: images.map((i) => i.file) }).unwrap();
+        imagesUploaded.current = true;
+      }
 
-if (form.description?.trim()) {
-  formData.append("description", form.description.trim());
-}
+      // Step 3: video (optional)
+      if (video) {
+        await uploadVideo({ id, file: video.file }).unwrap();
+      }
 
-formData.append("price", String(form.price));
-
-if (form.salePrice != null) {
-  formData.append("salePrice", String(form.salePrice));
-}
-
-if (form.categoryId != null) {
-  formData.append("categoryId", String(form.categoryId));
-}
-
-if (form.brandId != null) {
-  formData.append("brandId", String(form.brandId));
-}
-
-if (form.sku?.trim()) {
-  formData.append("sku", form.sku.trim());
-}
-
-formData.append("status", form.status);
-formData.append("isFeatured", String(form.isFeatured));
-
-images.forEach((image) => {
-  formData.append("images", image.file);
-});
-
-if (video) {
-  formData.append("video", video.file);
-}
-
-await createProduct(formData).unwrap();
-
-navigate("/admin/products");
-
-      
-
-     
+      navigate("/admin/products");
     } catch (err) {
-      setError(getErrorMessage(err));
+      const message = getErrorMessage(err);
+      setError(
+        createdId.current === null
+          ? message
+          : `Product save ho gaya, lekin media upload fail hui: ${message}`,
+      );
     }
   };
 
@@ -397,12 +404,12 @@ navigate("/admin/products");
               </span>
 
               <span className="mt-1 text-xs text-gray-500 dark:text-[#A3A3A3]">
-                PNG, JPG, WEBP · Maximum 10 MB per image
+                PNG, JPG, WEBP · Max 5 images, 10 MB each
               </span>
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 onChange={handleImageUpload}
                 className="hidden"
@@ -453,12 +460,12 @@ navigate("/admin/products");
               </span>
 
               <span className="mt-1 text-xs text-gray-500 dark:text-[#A3A3A3]">
-                MP4, WEBM, MOV · Maximum 100 MB
+                MP4, WEBM · Maximum 50 MB
               </span>
 
               <input
                 type="file"
-                accept="video/*"
+                accept="video/mp4,video/webm"
                 onChange={handleVideoUpload}
                 className="hidden"
               />
