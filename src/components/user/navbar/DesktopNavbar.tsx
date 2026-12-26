@@ -31,36 +31,34 @@ useEffect(() => {
 
             <div className="mx-auto flex w-full items-center justify-between px-6 py-5">
 
-{/* Animated Text + Logo Flip */}
-<div className="h-16 w-[190px] shrink-0 [perspective:1200px]">
+{/* Animated Logo */}
+<div className="h-[60px] w-[180px] shrink-0 [perspective:1000px]">
   <motion.div
     animate={{
       rotateY: isLogoFlipped ? 180 : 0,
       rotateX: isLogoFlipped ? 8 : 0,
-      scale: isLogoFlipped ? 1.05 : 1,
+      scale: isLogoFlipped ? 1.03 : 1,
     }}
     transition={{
       duration: 1.4,
       ease: [0.7, 0, 0.2, 1],
     }}
-    style={{
-      transformStyle: "preserve-3d",
-    }}
+    style={{ transformStyle: "preserve-3d" }}
     className="relative h-full w-full"
   >
     {/* Front - Bouncing Text */}
     <Link
       to="/"
-      aria-label="KISZRA Home"
+      aria-label="KISZRA - Home"
       className="absolute inset-0 flex items-center justify-center [backface-visibility:hidden]"
     >
-      <span className="flex whitespace-nowrap font-serif text-3xl font-semibold tracking-[0.12em]">
+      <span className="flex whitespace-nowrap text-3xl font-bold">
         {"KISZRA".split("").map((letter, index) => (
           <motion.span
             key={index}
             animate={{
-              y: [0, -12, 0],
-              scale: [1, 1.12, 0.96, 1],
+              y: [0, -10, 0],
+              scale: [1, 1.1, 0.96, 1],
               color: ["#A66D70", "#202020", "#A66D70"],
             }}
             transition={{
@@ -77,26 +75,26 @@ useEffect(() => {
       </span>
     </Link>
 
-    {/* Back - Bouncing Logo Image */}
+    {/* Back - Logo Image */}
     <Link
       to="/"
-      aria-label="KISZRA Home"
+      aria-label="KISZRA - Home"
       className="absolute inset-0 flex items-center justify-center [transform:rotateY(180deg)] [backface-visibility:hidden]"
     >
       <motion.img
-        src="/kiszra-logo.png"
+        src="/kiszra-logo-4k.png"
         alt="KISZRA"
+        draggable="false"
         animate={{
-          y: [0, -7, 0],
-          scale: [1, 1.06, 1],
-          rotateZ: [0, -2, 2, 0],
+          y: [0, -3, 0],
+          scale: [1, 1.04, 1],
         }}
         transition={{
           duration: 2,
           repeat: Infinity,
           ease: "easeInOut",
         }}
-        className="h-full w-full object-contain drop-shadow-[0_5px_15px_rgba(166,109,112,0.3)]"
+        className="h-full w-full object-contain"
       />
     </Link>
   </motion.div>
