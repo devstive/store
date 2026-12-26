@@ -1086,7 +1086,7 @@ const recentProducts = useMemo(
             </h3>
 
             {availability.stats ? (
-              <div className="mt-8 flex h-[230px] items-end justify-between gap-3 rounded-xl bg-[#FAF8F5] px-3 pb-3 pt-5 dark:bg-[#202020] sm:gap-5 sm:px-6">
+              <div className="mt-8 flex h-[230px] w-full min-w-0 items-end justify-between gap-1 rounded-xl bg-[#FAF8F5] px-2 pb-3 pt-5 dark:bg-[#202020] min-[375px]:gap-2 min-[375px]:px-3 sm:gap-5 sm:px-6">
                 {monthlySales.map((item) => {
                   const height =
                     item.totalSales === 0
@@ -1107,9 +1107,9 @@ const recentProducts = useMemo(
                   return (
                     <div
                       key={item.month}
-                      className="flex h-full flex-1 flex-col items-center justify-end gap-3"
+                      className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
                     >
-                      <div className="flex h-full w-full max-w-12 items-end overflow-hidden rounded-t-lg bg-[#EAE6E5] dark:bg-[#383838]">
+                      <div className="flex h-full w-full max-w-12 min-w-0 items-end overflow-hidden rounded-t-lg bg-[#EAE6E5] dark:bg-[#383838]">
                         <div
                           style={{
                             height: `${height}%`,

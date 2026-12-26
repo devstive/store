@@ -1,5 +1,5 @@
 
-    import { useState } from "react";
+    import { useEffect, useState } from "react";
     import { NavLink, Link } from "react-router";
 
     import {
@@ -10,9 +10,20 @@
     X,
     ArrowRight,
     } from "lucide-react";
+    import { motion } from "framer-motion";
 
     function DesktopNavbar() {
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+    const [isLogoFlipped, setIsLogoFlipped] = useState(false);
+
+useEffect(() => {
+  const interval = setInterval(() => {
+    setIsLogoFlipped((prev) => !prev);
+  }, 2800);
+
+  return () => clearInterval(interval);
+}, []);
 
     return (
         <>
@@ -20,46 +31,75 @@
 
             <div className="mx-auto flex w-full items-center justify-between px-6 py-5">
 
-            {/* Logo */}
-<div>
-  <Link
-    to="/"
-    aria-label="KISZRA - Home"
-    className="inline-flex text-3xl font-bold leading-relaxed"
+{/* Animated Text + Logo Flip */}
+<div className="h-16 w-[190px] shrink-0 [perspective:1200px]">
+  <motion.div
+    animate={{
+      rotateY: isLogoFlipped ? 180 : 0,
+      rotateX: isLogoFlipped ? 8 : 0,
+      scale: isLogoFlipped ? 1.05 : 1,
+    }}
+    transition={{
+      duration: 1.4,
+      ease: [0.7, 0, 0.2, 1],
+    }}
+    style={{
+      transformStyle: "preserve-3d",
+    }}
+    className="relative h-full w-full"
   >
-    {"KISZRA".split("").map((letter, index) => (
-      <span
-        key={index}
-        className="inline-block animate-[logoBounce_1.4s_ease-in-out_infinite] text-[#202020]"
-        style={{
-          animationDelay: `${index * 0.13}s`,
-        }}
-      >
-        {letter}
+    {/* Front - Bouncing Text */}
+    <Link
+      to="/"
+      aria-label="KISZRA Home"
+      className="absolute inset-0 flex items-center justify-center [backface-visibility:hidden]"
+    >
+      <span className="flex whitespace-nowrap font-serif text-3xl font-semibold tracking-[0.12em]">
+        {"KISZRA".split("").map((letter, index) => (
+          <motion.span
+            key={index}
+            animate={{
+              y: [0, -12, 0],
+              scale: [1, 1.12, 0.96, 1],
+              color: ["#A66D70", "#202020", "#A66D70"],
+            }}
+            transition={{
+              duration: 1.4,
+              repeat: Infinity,
+              delay: index * 0.13,
+              ease: "easeInOut",
+            }}
+            className="inline-block"
+          >
+            {letter}
+          </motion.span>
+        ))}
       </span>
-    ))}
-  </Link>
+    </Link>
 
-  <style>
-    {`
-      @keyframes logoBounce {
-        0%, 100% {
-          transform: translateY(0) scale(1);
-          color: #A66D70;
-        }
-
-        35% {
-          transform: translateY(-12px) scale(1.12);
-          color: #202020;
-        }
-
-        65% {
-          transform: translateY(0) scale(0.96);
-          color: #A66D70;
-        }
-      }
-    `}
-  </style>
+    {/* Back - Bouncing Logo Image */}
+    <Link
+      to="/"
+      aria-label="KISZRA Home"
+      className="absolute inset-0 flex items-center justify-center [transform:rotateY(180deg)] [backface-visibility:hidden]"
+    >
+      <motion.img
+        src="/kiszra-logo.png"
+        alt="KISZRA"
+        animate={{
+          y: [0, -7, 0],
+          scale: [1, 1.06, 1],
+          rotateZ: [0, -2, 2, 0],
+        }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="h-full w-full object-contain drop-shadow-[0_5px_15px_rgba(166,109,112,0.3)]"
+      />
+    </Link>
+  </motion.div>
 </div>
 
             {/* Navigation */}
